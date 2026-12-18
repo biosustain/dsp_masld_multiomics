@@ -1,0 +1,61 @@
+Sample	Mouse_ID	Group_No	Group	Antibiotic	EcN_gavage	Week	Sample_Type	Tissue
+M04	4	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M05	5	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M06	6	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M10	10	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M11	11	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M12	12	1	Chow	No	No	6	DNA	Genomic DNA from colon content
+M16	16	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M17	17	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M18	18	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M22	22	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M23	23	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M24	24	2	CDAHFD	No	No	6	DNA	Genomic DNA from colon content
+M01	1	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M02	2	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M03	3	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M07	7	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M08	8	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M09	9	1	Chow	No	No	12	DNA	Genomic DNA from colon content
+M13	13	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M14	14	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M15	15	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M19	19	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M20	20	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M21	21	2	CDAHFD	No	No	12	DNA	Genomic DNA from colon content
+M25	25	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M26	26	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M27	27	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M28	28	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M29	29	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M30	30	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from colon content
+M31	31	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M32	32	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M33	33	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M34	34	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M35	35	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M36	36	4	4	Yes	Yes	12	DNA	Genomic DNA from colon content
+M37	37	5	5	Yes	Yes	12	DNA	Genomic DNA from colon content
+M39	39	5	5	Yes	Yes	12	DNA	Genomic DNA from colon content
+M40	40	5	5	Yes	Yes	12	DNA	Genomic DNA from colon content
+M41	41	5	5	Yes	Yes	12	DNA	Genomic DNA from colon content
+M42	42	5	5	Yes	Yes	12	DNA	Genomic DNA from colon content
+M25pt	25	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M26pt	26	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M27pt	27	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M28pt	28	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M29pt	29	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M30pt	30	3	CDAHFD_Abx	Yes	No	12	DNA	Genomic DNA from feces
+M31pt	31	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M32pt	32	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M33pt	33	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M34pt	34	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M35pt	35	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M36pt	36	4	4	Yes	No	12	DNA	Genomic DNA from feces
+M37pt	37	5	5	Yes	No	12	DNA	Genomic DNA from feces
+M39pt	39	5	5	Yes	No	12	DNA	Genomic DNA from feces
+M40pt	40	5	5	Yes	No	12	DNA	Genomic DNA from feces
+M41pt	41	5	5	Yes	No	12	DNA	Genomic DNA from feces
+M42pt	42	5	5	Yes	No	12	DNA	Genomic DNA from feces
+M31w10	31	4	4	Yes	Yes	12	DNA	Genomic DNA from feces
+M37w10	37	5	5	Yes	Yes	12	DNA	Genomic DNA from feces

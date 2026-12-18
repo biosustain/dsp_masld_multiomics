@@ -55,6 +55,7 @@ sub-folders below.
 | `02.../02_catalog_qc/01_allgenes_normalization.Rmd` | `filtered_coverage_*_columns.txt`, `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | `Merged_AllGenes_Reads2.tsv`, `Relative_Abundance.tsv`, `TPM.tsv` |
 | `02.../02_catalog_qc/03_kegg_pathway_relative_abundance.Rmd` | `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | KEGG module/pathway relative-abundance tables |
 | `02.../02_catalog_qc/02_catalog_read_filter.Rmd` | `merged_catalog_normalized/Stats_Functional_*.tsv` | `filtered_catalog_2reads/Stats_Functional_Filtered_*.tsv` + read-count distribution plot |
+| `02.../02_catalog_qc/05_catalog_filter_characterization.Rmd` | `allgenes_coverage/filtered_coverage_M*_columns.txt` (**unfiltered**) | `results/report/00_Catalog-QC/catalog_filter_panels.png` — supplementary figure characterising the >=2-read threshold |
 | `02.../02_catalog_qc/04_eggnog_ec_ko_summary.Rmd` | `Metadata.xlsx`, `eggnog_ec_abundance.txt`, `eggnog_ko_abundance.txt` | EC/KO summaries |
 | `03.../01_metaphlan/01_merge_metaphlan_tables.py` | `*metaphlan_profile.txt` (args) | `merged_abundance_table.tsv` |
 | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | `merged_abundance_table.tsv` | `*.rds` abundance/annotations |

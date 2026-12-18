@@ -1,0 +1,192 @@
+---
+title: "Catalog read-count filter: characterisation"
+output: html_notebook
+---
+
+# Purpose
+
+Characterises the `numreads >= 2` threshold applied to the gene catalog, and produces the
+supplementary figure supporting it.
+
+**What the filter actually does.** The threshold is applied **per sample** in
+`01_allgenes_normalization.Rmd`: each sample's coverage table is filtered to `numreads >= 2`
+independently, and the 30 filtered tables are then combined with a full outer join
+(`merge(..., all = TRUE)`), with missing cells set to 0. A gene is therefore retained when it
+reaches **at least 2 reads in at least one single sample** — i.e. `max(numreads) >= 2` across
+samples. This is *not* the same as requiring 2 reads in total, and it is **stricter**: a gene
+carrying 1 read in each of several samples is removed despite a total above 2.
+
+A second consequence: for a gene that *is* retained, any sample where it had exactly 1 read is
+set to 0. The threshold is therefore also a low-count censoring step on the abundance matrix,
+not only a catalog-admission rule.
+
+This notebook quantifies both effects from the **unfiltered** coverage tables. Using the
+already-filtered tables would be circular — the 1-read observations are gone from them.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(data.table)
+library(ggplot2)
+library(ggpubr)
+library(scales)
+
+# Per-gene coverage inputs, BEFORE filtering (large, not in git).
+# See methods/DATA_DEPENDENCIES.md; same input as 01_allgenes_normalization.Rmd.
+DATA_ROOT  <- "path/to/data_workspace"
+input_dir  <- file.path(DATA_ROOT, "allgenes_coverage")
+output_dir <- "results/report/00_Catalog-QC"
+
+if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
+
+# Catalog size and published retained count, for the reconciliation check below.
+CATALOG_CLUSTERS <- 6608672
+```
+
+## Per-gene aggregation across the 30 samples
+
+Columns are selected by **position** (1 = gene id, 3 = `numreads`), because the raw coverage
+files carry `#rname`/`endpos` headers while the filtered ones carry `rname`/`length`.
+
+Aggregation is incremental — one sample at a time — so peak memory stays bounded instead of
+materialising all ~30M gene-sample rows at once.
+
+```{r aggregate}
+agg <- NULL
+
+for (i in 1:30) {
+  file_id    <- sprintf("M%02d", i)
+  input_file <- file.path(input_dir, paste0("filtered_coverage_", file_id, "_columns.txt"))
+
+  dt <- fread(input_file, select = c(1, 3), col.names = c("gene", "numreads"))
+  dt[, numreads := as.numeric(numreads)]
+
+  # One row per gene per file; carry total, running max, and detection count.
+  dt <- dt[, .(total = numreads, maxr = numreads, prev = 1L), by = gene]
+
+  agg <- if (is.null(agg)) dt else
+    rbind(agg, dt)[, .(total = sum(total), maxr = max(maxr), prev = sum(prev)), by = gene]
+
+  message("processed ", file_id, " - genes so far: ", nrow(agg))
+}
+
+setkey(agg, gene)
+```
+
+## Reconciliation with the published catalog
+
+```{r reconcile}
+detected <- nrow(agg)
+removed  <- agg[maxr <  2, .N]
+kept     <- agg[maxr >= 2, .N]
+never    <- CATALOG_CLUSTERS - detected
+
+# Genes that WOULD pass a ">= 2 total reads" rule but are removed by the per-sample rule.
+disagree <- agg[maxr < 2 & total >= 2, .N]
+
+cat(sprintf("catalog clusters      : %s\n", comma(CATALOG_CLUSTERS)))
+cat(sprintf("never detected        : %s (%.1f%%)\n", comma(never), 100 * never / CATALOG_CLUSTERS))
+cat(sprintf("detected (>=1 read)   : %s\n", comma(detected)))
+cat(sprintf("  removed by filter   : %s (%.1f%% of detected)\n", comma(removed), 100 * removed / detected))
+cat(sprintf("  retained            : %s\n", comma(kept)))
+cat(sprintf(">=2 total but removed : %s\n", comma(disagree)))
+```
+
+`retained` here should equal the row count of `Merged_AllGenes_Reads2.tsv` produced by
+`01_allgenes_normalization.Rmd`. Note that the drop from the catalog to the retained set is
+dominated by genes that were **never detected** in these 30 samples (the catalog includes
+~5.67M EMGC genes from other animals), not by the read-count filter.
+
+## Supplementary figure
+
+```{r figure, fig.width=16, fig.height=5.1}
+tot  <- agg[, .N, by = .(x = pmin(total, 100))][order(x)]
+mx   <- agg[, .N, by = .(x = pmin(maxr,  100))][order(x)]
+pv   <- agg[, .N, by = .(x = prev)][order(x)]
+
+in315 <- tot[x >= 3 & x <= 15, sum(N)]
+
+base <- theme_pubr(border = FALSE) +
+  theme(legend.position = "none",
+        plot.title    = element_text(size = 11.5, face = "bold"),
+        plot.subtitle = element_text(size = 8.2, colour = "grey30"))
+
+cut_lines <- function(p) {
+  p +
+    geom_vline(xintercept = 1.5, linetype = "dashed", colour = "#d62728", linewidth = .5) +
+    geom_vline(xintercept = 4.5, linetype = "dotted", colour = "grey25", linewidth = .5) +
+    geom_vline(xintercept = 9.5, linetype = "dotted", colour = "grey25", linewidth = .5) +
+    annotate("text", x = 1.9,  y = Inf, label = "2",  vjust = 1.7, colour = "#d62728", size = 3.1, fontface = "bold") +
+    annotate("text", x = 5.1,  y = Inf, label = "5",  vjust = 1.7, colour = "grey25",  size = 3.1) +
+    annotate("text", x = 10.4, y = Inf, label = "10", vjust = 1.7, colour = "grey25",  size = 3.1)
+}
+xax <- function(p, xlab) {
+  p + scale_x_continuous(breaks = c(1, 5, 10, 15, 20, 30, 40, 50), limits = c(0.3, 50.7)) +
+      scale_y_log10(labels = label_comma()) +
+      labs(x = xlab, y = "Number of genes (log10)") + base
+}
+
+# Panel A is deliberately single-coloured: the applied filter is not a function of
+# total reads, so shading it by "total >= 2" would misrepresent the threshold.
+A <- ggplot(tot[x <= 50], aes(x, N)) + geom_col(width = .85, fill = "#6b7f99")
+A <- xax(cut_lines(A), "Total mapped reads per gene (all 30 samples)") +
+  labs(title = "A  Total reads per gene",
+       subtitle = sprintf("%s genes detected; %.1f%% have 3-15 total reads",
+                          comma(detected), 100 * in315 / detected))
+
+B <- ggplot(pv, aes(x, N)) + geom_col(width = .85, fill = "#4c78a8") +
+  scale_x_continuous(breaks = c(1, 5, 10, 15, 20, 25, 30)) +
+  scale_y_log10(labels = label_comma()) +
+  labs(title = "B  Gene prevalence",
+       subtitle = sprintf("%s genes found in 1 sample only", comma(pv[x == 1, N])),
+       x = "Number of samples detected (>=1 read)", y = "Number of genes (log10)") + base
+
+C <- ggplot(mx[x <= 50], aes(x, N, fill = x >= 2)) + geom_col(width = .85) +
+  scale_fill_manual(values = c("TRUE" = "#1f77b4", "FALSE" = "#d62728"))
+C <- xax(cut_lines(C), "Max reads per gene in any single sample") +
+  labs(title = "C  Max reads in one sample (applied filter)",
+       subtitle = sprintf("red = removed (%s); blue = retained (%s)", comma(removed), comma(kept)))
+
+fig <- ggarrange(A, B, C, ncol = 3, nrow = 1, widths = c(1, 0.85, 1))
+fig <- annotate_figure(fig, bottom = text_grob(sprintf(
+  paste0("Filter as implemented: a gene is retained if it reaches >=2 reads in at least ONE sample (C), not >=2 reads in total (A).\n",
+         "%s genes have >=2 total reads but are still removed, because they never exceed 1 read in any single sample."),
+  comma(disagree)), size = 8.6, color = "grey20", lineheight = 1.2))
+
+fig
+ggsave(file.path(output_dir, "catalog_filter_panels.png"), fig,
+       width = 16, height = 5.1, dpi = 300, bg = "white")
+```
+
+## Why 2? The parity signal from paired-end reads
+
+The libraries are paired-end: the taxprofiler samplesheet lists both mates
+(`M01_1.fastq.gz` / `M01_2.fastq.gz`) for all 30 samples. `samtools coverage` reports
+`numreads` as a count of **individual aligned reads**, so the two mates of one fragment each
+contribute 1, and a gene covered by complete fragments accumulates reads in steps of 2.
+
+That is visible in the data as a systematic even/odd parity: even read counts consistently
+exceed their odd neighbours. Under this reading, `numreads == 1` is predominantly an **orphan
+mate** — one end aligned while its partner did not — which is the least reliable evidence that
+a gene is present, whereas `numreads >= 2` corresponds to at least one complete fragment.
+
+**Caveat.** `samtools coverage` retains no proper-pair flag, so the parity below is strong
+evidence, not a per-gene proper-pair count: 2 reads could also be two orphan mates from
+different fragments. Confirming it gene-by-gene would require the alignment BAMs (not retained)
+and a properly-paired filter such as `samtools view -f 2`.
+
+```{r parity}
+parity <- mx[x >= 1 & x <= 12][order(x)]
+parity[, parity := ifelse(x %% 2 == 0, "even", "odd")]
+parity[, .(reads = x, genes = N, parity)]
+```
+
+## Interpreting panel B: prevalence is confounded by sequencing depth
+
+Prevalence drops sharply above 24 samples. This is a depth artefact, not biology: six samples
+are an order of magnitude shallower than the rest (M25-M30 detect ~97k-216k genes, against
+~474k-1.63M for M01-M24), so most genes cannot reach a prevalence above 24. Per-sample gene
+counts before and after the filter are in `data/sample.tsv`. Any prevalence-based filter would
+therefore be driven largely by those six samples.
+
+```{r prevalence_tail}
+pv[x >= 22][order(x)]
+```

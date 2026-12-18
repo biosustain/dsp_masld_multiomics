@@ -190,7 +190,7 @@ ggplot(sample_data, aes(x = Sample)) +
 
 ```
 
-# REads 2
+# Filtered functional catalog (2 reads)
 
 ```{r}
 library(tidyverse)
@@ -199,7 +199,7 @@ library(ggpubr)
 # Merged normalized catalog (large, not in git); see methods/DATA_DEPENDENCIES.md.
 DATA_ROOT <- "path/to/data_workspace"
 input_dir <- file.path(DATA_ROOT, "merged_catalog_normalized")
-output_dir <- "Filtered_FunctionalCatalog2"
+output_dir <- "filtered_catalog_2reads"
 
 # Ensure the output directory exists
 if (!dir.exists(output_dir)) {
@@ -340,7 +340,7 @@ library(data.table)
 
 # Define file paths
 file_paths <- list.files(
-  path = "Filtered_FunctionalCatalog2",
+  path = "filtered_catalog_2reads",
   pattern = "^Stats_Functional_Filtered_M\\d{2}\\.tsv$",
   full.names = TRUE
 )
@@ -450,7 +450,7 @@ cat("Relative abundance and TPM calculation completed. Results saved to:\n",
 
 
 
-# second Test
+# Filtered functional catalog (alternate)
 
 ```{r}
 library(tidyverse)
@@ -459,7 +459,7 @@ library(ggpubr)
 # Merged normalized catalog (large, not in git); see methods/DATA_DEPENDENCIES.md.
 DATA_ROOT <- "path/to/data_workspace"
 input_dir <- file.path(DATA_ROOT, "merged_catalog_normalized")
-output_dir <- "Filtered_FunctionalCatalog"
+output_dir <- "filtered_catalog"
 
 # Ensure the output directory exists
 if (!dir.exists(output_dir)) {

@@ -16,7 +16,7 @@ library(ggpubr)
 # workspace; see methods/DATA_DEPENDENCIES.md.
 DATA_ROOT <- "path/to/data_workspace"
 input_dir <- file.path(DATA_ROOT, "allgenes_coverage")
-output_dir <- "Filtered_2reads"
+output_dir <- "filtered_min2reads"
 
 # Ensure the output directory exists
 if (!dir.exists(output_dir)) {
@@ -85,7 +85,7 @@ library(ggpubr)
 
 # Define file paths
 file_paths <- list.files(
-  path = "Filtered_2reads",
+  path = "filtered_min2reads",
   pattern = "^filtered_coverage_2reads_M\\d{2}_columns\\.txt$",
   full.names = TRUE
 )

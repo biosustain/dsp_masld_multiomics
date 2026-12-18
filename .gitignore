@@ -1,2 +1,24 @@
+# Credentials
 *credentials.json*
+
+# OS / editor / app junk
 .DS_Store
+~$*
+.Rhistory
+.Rproj.user/
+*.Rproj
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Large local analysis workspace (kept locally + backed up, never on GitHub)
+all_together/
+
+# Report generator (large, regenerated)
+vuegen_project/
+
+# Regenerated analysis outputs (scratch; the paper's figures live in results/)
+methods/**/results/report/
+Rplots.pdf

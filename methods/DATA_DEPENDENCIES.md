@@ -20,6 +20,8 @@ because of their size); the smaller inputs are versioned here in [`../data/`](..
 | `data/sample.tsv` | <1 KB | `02.../02_catalog_qc_plots.Rmd` | Sample list. |
 | `data/normalized_counts_adjusted.csv` | 2 KB | `02.../01_allgenes_normalization.Rmd`, `02.../03_kegg_pathway_relative_abundance.Rmd`, `03.../02_kegg_module_pathway.Rmd` | Normalized relative abundance. An example subset is versioned here (header CSV `gene_id, M01…M30`); the full matrix is regenerated from `02_Counts`. |
 | `data/merged_abundance_table.tsv` | 421 KB | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | MetaPhlAn merged table. |
+| `data/New_EGGNog_ECNumber_AB.txt` | 1.2 MB | `02.../99_scratch_eggnog_ec_ko.Rmd` | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30). |
+| `data/New_EGGNog_KEGG_KO_AB.txt` | 3.5 MB | `02.../99_scratch_eggnog_ec_ko.Rmd` | Per-sample relative abundance of KEGG KO terms (8,634 KO × M01–M30). |
 
 ## Large inputs (kept in backup, outside git)
 

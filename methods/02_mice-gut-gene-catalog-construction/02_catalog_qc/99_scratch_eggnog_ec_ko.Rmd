@@ -26,8 +26,8 @@ meta_full$shotgun_file <- meta_full$`Sample Name`
 ```{r}
 library(tidyverse)
 
-# Set base directory
-base_dir <- "RA_Abundance/"
+# Set base directory (inputs versioned in data/)
+base_dir <- "../../../data/"
 
 # Read metadata
 
@@ -96,9 +96,8 @@ print(ko_summary_group)
 ```{r}
 library(tidyverse)
 
-# Set base directory. NOTE: New_EGGNog_*_AB.txt were not found in the workspace
-# (see methods/DATA_DEPENDENCIES.md); set this to wherever they are recovered.
-base_dir <- "RA_Abundance/"
+# Set base directory (inputs versioned in data/)
+base_dir <- "../../../data/"
 
 # Read metadata
 

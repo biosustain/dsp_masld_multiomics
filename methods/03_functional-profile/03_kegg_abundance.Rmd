@@ -1,5 +1,5 @@
 ---
-title: "Abundance"
+title: "KEGG abundance"
 author: "Juliana A"
 output: html_notebook
 ---
@@ -15,9 +15,10 @@ library(readr)
 
 # Read KEGG data
 ```{r}
-kegg <- read.delim("01_KEGG_Modules", 
-                   sep = "\t", 
-                   row.names = NULL, 
+# Not in git (large): path points at the local all_together/ workspace (backed up).
+kegg <- read.delim("../../all_together/R_analysis/Share_Results_AllGenes/New/01_KEGG_Modules",
+                   sep = "\t",
+                   row.names = NULL,
                    stringsAsFactors = FALSE)
 ```
 
@@ -26,7 +27,7 @@ kegg <- read.delim("01_KEGG_Modules",
 # Read Counts data
 
 ```{r}
-counts <- read.delim("File_D.tsv", sep = "\t", stringsAsFactors = FALSE)
+counts <- read.delim("../../all_together/R_analysis/Share_Results_AllGenes/New/File_D.tsv", sep = "\t", stringsAsFactors = FALSE)
 colnames(counts)[1] <- "gene"  # Ensure the first column is named 'gene'
 ```
 

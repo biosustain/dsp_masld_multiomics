@@ -1,0 +1,268 @@
+---
+title: "Alpha Diversity"
+subtitle: '`r format(Sys.Date(),format="%d-%b-%Y")`'
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 4
+    number_sections: true
+    highlight: tango
+    df_print: paged
+    code_folding: "show"
+---
+
+
+
+This markdown is to calculate the **alpha diversity** of the **samples** as **Richness** (number of species detected per sample) 
+and as **Shannon diversity index** (accounts for number of species detected). 
+These calculations are based on the species abundance table. Here we will plot Richness and Shannon index,
+and we will compare these diversity metrics between the study groups.
+
+
+**🧬 Alpha Diversity: Richness vs. Shannon Index**
+
+**Alpha diversity** refers to the diversity **within a single sample or environment**. It captures two main aspects:
+
+- **Richness**:  
+  The **number of different species** (or operational taxonomic units, OTUs) present in a sample.  
+  👉 It tells you *how many* types of organisms there are, but not how evenly they are distributed.
+
+- **Shannon Diversity Index**:  
+  A metric that combines **richness** and **evenness** (the relative abundance of species).  
+  👉 It increases when both the number of species and the balance between their abundances increase.  
+  Mathematically, it is calculated as:
+
+  $$
+  H' = -\sum (p_i \times \log(p_i))
+  $$
+
+  Where:
+\( H' \)  is the Shannon Diversity Index. 
+\( pi \)  is the proportion of individuals belonging to species i. 
+\( ln \)  is the natural logarithm. 
+
+**Interpretation**: The value of H' typically ranges from 0 to a maximum value (which depends on the number of species and their abundance). A **higher value** indicates **greater diversity**, while a **lower value** indicates **less diversity**
+
+---
+
+ 📝 Summary
+
+| Metric     | What it measures       | Sensitive to         | Value range           |
+|------------|------------------------|------------------------|------------------------|
+| Richness   | Number of species       | Rare species           | 1 to *N* (total taxa)  |
+| Shannon    | Richness + Evenness     | Common + rare species  | ≥0 (higher = more diverse) |
+
+# Packages
+Loading libraries needed. They were installed in the codespace when developed.
+
+```{r packages, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(patchwork)
+library(vegan)
+library(FSA)
+```
+
+# Load data objects
+
+**Load species abundance, taxonomical annotation and metadata file**
+
+```{r, warning=FALSE}
+abundance <- readRDS(file = "../../data/MetaphlanAbundance_upSpecies.rds")
+rownames(abundance) <- gsub("_SRR_db1.metaphlan", "", rownames(abundance))
+
+# Taxonomical annotation
+annotation <- readRDS(file = "../../data/MetaphlanAnnotations_upSpecies.rds")
+
+# Metadata
+metadata <- read.table(file = "../../data/metadata.tsv", header = TRUE,
+                       sep = "\t",
+                       quote = "",
+                       row.names = NULL)
+rownames(metadata) <- metadata$Sample
+
+# === MASLD comparison -- edit to change the comparison ===
+# Diets to compare (CDAHFD_Abx excluded by default) and weeks to include.
+groups <- c("Chow", "CDAHFD")
+weeks  <- sort(unique(metadata$Week))   # both weeks; set `weeks <- 12` for the 12-week endpoint
+metadata <- metadata[metadata$Group %in% groups & metadata$Week %in% weeks, ]
+
+
+```
+
+
+<div class="tip">
+  <strong>💡 Tip:</strong> You can use the command `dim` to visualize the dimension of the object. Try it yourself.
+</div>
+
+```{r, eval=FALSE, warning=FALSE}
+dim(abundance)
+dim(metadata)
+```
+
+
+## Take only samples with sequencing and metadata information
+
+```{r, warning=FALSE}
+# keep only samples present in BOTH the abundance matrix and the metadata subset
+common    <- intersect(rownames(abundance), rownames(metadata))
+metadata  <- metadata[common, ]
+abundance <- abundance[common, ]
+```
+
+## Creating a directory for the related results
+
+```{r, warning=FALSE}
+results_dir <- "results/report/01_Alpha-diversity"
+
+dir.create(results_dir, 
+           recursive = TRUE, 
+           showWarnings = FALSE)
+```
+
+# Calculate Alpha Diversity 
+
+
+**We calculate Richness and Shannon index using vegan package and added both to a dataframe**
+
+
+<div class="note">
+<strong>📘 Note:</strong> vegan: an R package for community ecologists [Vegan](https://github.com/vegandevs/vegan).
+</div>
+
+
+>Ordination methods, diversity analysis and other functions for community and vegetation ecologists
+
+
+```{r, warning=FALSE}
+alpha_div <- data.frame(
+  Richness = rowSums(abundance > 0),
+  Shannon = vegan::diversity(abundance, 
+                             index = "shannon"),
+  row.names = rownames(abundance)
+)
+```
+
+## Plot alpha diversity measurements
+
+**Prepare plot dataframe**
+
+We join the alpha diversity data with the grouping file
+(often called metadata)
+
+```{r, warning=FALSE}
+plot_data <- cbind(alpha_div, 
+                   metadata$Group, 
+                   metadata$Week,
+  paste(metadata$Group, metadata$Week, 
+        sep = "_")
+)
+
+colnames(plot_data) <-
+  c("Richness", "Shannon", "Group", "Week", "Group_Week")
+plot_data$Week  <- factor(plot_data$Week)
+plot_data$Group <- factor(plot_data$Group, levels = groups)
+
+write.csv(plot_data, file = "results/report/01_Alpha-diversity/01_Alpha_diversity.csv",
+          row.names = TRUE, 
+          quote = FALSE)
+```
+
+## Create boxplots 
+
+```{r, warning=FALSE}
+
+colors <- c("Chow_6" = "#BAE4B3", "Chow_12" = "#349F2C",
+            "CDAHFD_6" = "#FF8784", "CDAHFD_12" = "#CA0020")
+
+richness_boxplot <- ggplot(plot_data, 
+                           aes(x = Week, 
+                               y = Richness)) +
+  
+  geom_boxplot(aes(fill = Group_Week), 
+               outliers = FALSE, 
+               alpha = 0.7) +
+  
+  geom_point(aes(fill = Group_Week), 
+             shape = 21,
+             position = position_jitter(width = 0.25, height = 0)) +
+  
+  theme_bw() +
+  
+  theme(legend.position = "none", 
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank()) +
+  
+  scale_fill_manual(values = colors) +
+  
+  labs(x = "Week", 
+       y = "Richness (species detected)") +
+  facet_grid(. ~ Group)
+```
+
+
+## Shannon
+
+
+```{r, warning=FALSE}
+
+shannon_boxplot <- ggplot(plot_data, 
+                          aes(x = Week, 
+                              y = Shannon)) +
+  
+  geom_boxplot(aes(fill = Group_Week), 
+               outliers = FALSE, 
+               alpha = 0.7) +
+  
+  geom_point(aes(fill = Group_Week), 
+             shape = 21,
+             position = position_jitter(width = 0.25, height = 0)) +
+  
+  theme_bw() +
+  
+  theme(legend.position = "none", 
+        panel.grid.major = element_blank(),
+        panel.grid.minor = element_blank()) +
+  
+  scale_fill_manual(values = colors) +
+  
+  labs(x = "Week", 
+       y = "Shannon index") +
+  
+  facet_grid(. ~ Group)
+
+richness_boxplot + 
+  shannon_boxplot
+```
+
+### Save
+
+```{r, warning=FALSE}
+ggsave(filename = "results/report/01_Alpha-diversity/02_alphadiv_boxplots.png",
+       width = 8, 
+       height = 4, 
+       dpi = 300)
+```
+
+# Statistical comparison
+
+We compare the two diets (Chow vs CDAHFD) with a two-sided Wilcoxon rank-sum
+(Mann-Whitney) test, as in the paper. (If more than two groups are selected via
+`groups`, use a Kruskal-Wallis test instead.)
+
+```{r, warning=FALSE}
+wilcox.test(Richness ~ Group, data = plot_data)
+```
+
+```{r, warning=FALSE}
+wilcox.test(Shannon ~ Group, data = plot_data)
+```
+
+# Printing all package versions (good practice to ensure reproducibility)
+
+```{r session-info, echo=FALSE, warning=FALSE}
+# Print R version and loaded packages
+sessionInfo()
+```
+
+

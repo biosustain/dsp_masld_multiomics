@@ -1,0 +1,223 @@
+---
+title: "Abundance"
+subtitle: '`r format(Sys.Date(),format="%d-%b-%Y")`'
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 4
+    number_sections: true
+    highlight: tango
+    df_print: paged
+    code_folding: "show"
+---
+
+
+
+
+This markdown is to plot an abundance overview of the top-10 most abundant species of the dataset
+
+# R Packages that need to be installed
+```{r packages, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(RColorBrewer)
+```
+
+# Load data objects
+
+**Load species abundance, taxonomical annotation and metadata file**
+
+```{r}
+# Abundance table
+abundance <- readRDS(file = "../../data/MetaphlanAbundance_upSpecies.rds")
+rownames(abundance) <- gsub("_SRR_db1.metaphlan", "", rownames(abundance))
+
+# Taxonomical annotation
+annotation <- readRDS(file = "../../data/MetaphlanAnnotations_upSpecies.rds")
+
+# Metadata
+metadata <- read.table(file = "../../data/metadata.tsv",
+                       header = TRUE, sep = "\t",
+                       quote = "",
+                       row.names = NULL)
+rownames(metadata) <- metadata$Sample
+
+# === MASLD comparison -- edit to change the comparison ===
+# Diets to compare (CDAHFD_Abx excluded by default) and weeks to include.
+groups <- c("Chow", "CDAHFD")
+weeks  <- sort(unique(metadata$Week))   # both weeks; set `weeks <- 12` for the 12-week endpoint
+metadata <- metadata[metadata$Group %in% groups & metadata$Week %in% weeks, ]
+```
+
+
+## Take only samples with sequencing and metadata information
+
+```{r}
+# keep only samples present in BOTH the abundance matrix and the metadata subset
+common    <- intersect(rownames(abundance), rownames(metadata))
+metadata  <- metadata[common, ]
+abundance <- abundance[common, ]
+```
+
+## Creating a directory for the PCoA related results
+
+```{r}
+results_dir <- "results/report/03_Abundance-overview"
+
+dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
+```
+
+## Calculate total abundances per species
+
+```{r}
+taxa_total <- colSums(abundance)
+
+top_taxa <- names(sort(taxa_total, 
+                       decreasing = TRUE))[1:10]
+```
+
+## Filter to top 10 taxa
+
+```{r}
+abundance_top10 <- as.data.frame(abundance) %>% 
+  select(all_of(top_taxa))
+```
+
+## Convert to long format for ggplot
+
+- Move rownames (samples) to a column
+- Adding the species name for the plot
+- Adding the grouping columns: Group and Week
+
+
+```{r}
+abundance_top10$Sample <- rownames(abundance_top10)
+
+abundance_long <- abundance_top10 %>%
+  pivot_longer(cols = -Sample, 
+               names_to = "Species",
+               values_to = "Abundance")
+
+abundance_long$Species_name <- annotation$species[match(abundance_long$Species,
+                                                  rownames(annotation))]
+
+abundance_long$Group <- metadata$Group[match(abundance_long$Sample,
+                                           metadata$Sample)]
+
+abundance_long$Week <- metadata$Week[match(abundance_long$Sample,
+                                               metadata$Sample)]
+```
+
+## Stack bar plot of the top-10 most dominant species
+
+<div class="tip">
+  <strong>💡 Tip:</strong> Ensure Sample is a factor ordered by Week + Sample name (for visual grouping).
+</div>
+
+```{r}
+abundance_long <- abundance_long %>%
+  arrange(Week, Sample) %>%
+  mutate(Sample = factor(Sample, 
+                         levels = unique(Sample)))
+
+pbar <- ggplot(abundance_long, aes(x = Sample, 
+                                   y = Abundance,
+                                   fill = Species_name)) +
+  
+  geom_bar(stat = "identity", 
+           position = "stack", 
+           show.legend = TRUE) +
+  
+  scale_fill_brewer(palette = "Paired") +
+  
+  labs(title = "Top-10 Most Abundant Species",
+       x = "Sample",
+       y = "Relative Abundance (%)") +
+  
+  theme_bw() +
+  
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  
+  scale_y_continuous(expand = c(0, 0)) +
+  
+  scale_x_discrete(expand = c(0, 0)) +
+  
+  facet_wrap(. ~ Group, 
+             scales = "free")
+
+pbar
+
+# Save it as a png
+ggsave("results/report/03_Abundance-overview/01_top10_species.png",
+       width = 8, height = 6, dpi = 300)
+```
+
+## Let's summarize the same plot per Group and Week
+
+- Add Sample column and merge with metadata
+- Pivot to long format
+- Summarize abundance by Group + Week + Species
+- Adding the species name for the plot
+
+
+
+```{r}
+abundance_top10$Group <- metadata$Group
+abundance_top10$Week <- metadata$Week
+
+abundance_long <- abundance_top10 %>%
+  pivot_longer(cols = all_of(top_taxa),
+               names_to = "Species",
+               values_to = "Abundance")
+
+abundance_summary <- abundance_long %>%
+  group_by(Group, Week, Species) %>%
+  summarise(MeanAbundance = mean(Abundance), 
+            .groups = "drop")
+
+abundance_summary$Species_name <- 
+  annotation$species[match(abundance_summary$Species,
+                           rownames(annotation))]
+
+pbar_sum <- ggplot(abundance_summary, 
+                   aes(x = interaction(Group,
+                                       Week, 
+                                       sep = " | "),
+                       y = MeanAbundance, 
+                       fill = Species_name)) +
+  
+  geom_bar(stat = "identity", 
+           position = "stack", 
+           show.legend = TRUE) +
+  
+  scale_fill_brewer(palette = "Paired") +
+  
+  theme_bw() +
+  
+  labs(title = "Mean Abundance of Top 10 Taxa by Group and Week",
+       x = "Group | Week",
+       y = "Mean Relative Abundance (%)") +
+  
+  theme(axis.text.x = element_text(hjust = 0.5),
+        strip.text = element_text(face = "bold")) +
+  scale_y_continuous(expand = c(0, 0)) +
+  scale_x_discrete(expand = c(0, 0))
+
+pbar_sum
+
+# Save it as a png
+ggsave("results/report/03_Abundance-overview/02_top10_species_per_area_sampling.png",
+       width = 8, height = 6, dpi = 300)
+
+```
+
+# Printing all package versions (good practice to ensure reproducibility)
+
+```{r session-info, echo=FALSE}
+# Print R version and loaded packages
+sessionInfo()
+```
+
+

@@ -18,13 +18,20 @@ library(readr)
 ## Preparing the data
 
 ```{r}
-# Define the base working directory
-base_dir <- "/Users/jasge/Documents/01_Gene_Catalog/R_analysis/Share_Results_AllGenes/New/TESTE2"
-
-# Input Files
-kegg_modules_file <- file.path(base_dir, "01_Functions_AllGenes.tsv")
-counts_file <- file.path(base_dir, "02_Counts_AllGenes_PerSample.tsv")
-relative_abundance_file <- file.path(base_dir, "03_RelativeAbundance_AllGenes_PerSample.tsv")
+# Input files point at their real location (see methods/DATA_DEPENDENCIES.md).
+# 01_Functions / 02_Counts are large and not in git: paths go to the local
+# all_together/ workspace (gitignored, backed up).
+kegg_modules_file <- "../../all_together/R_analysis/Share_Results_AllGenes/01_Functions_AllGenes.tsv"
+counts_file <- "../../all_together/R_analysis/Share_Results_AllGenes/02_Counts_AllGenes_PerSample.tsv"
+# Provenance: no per-sample "03_RelativeAbundance" table was ever saved (the
+# Share_Results_AllGenes numbering skips it: 00, 01, 02, 04). The relative
+# abundance the final analysis used is the normalized table written by
+# 01_allgenes_normalization.Rmd, consistent with the sibling 03_kegg_pathway_relative_abundance.Rmd.
+# Only a small (6-gene) example of it is kept in data/; the full matrix is
+# regenerated from 02_Counts. NOTE: this file is a header CSV with hand-curated
+# sample names, so the headerless read_tsv() below predates it and would need
+# adapting to run — kept as-is to preserve what was actually executed.
+relative_abundance_file <- "../../data/normalized_counts_adjusted.csv"
 
 # Step 1: Read the KEGG modules file
 kegg_modules <- read_tsv(kegg_modules_file, col_names = FALSE, show_col_types = FALSE) %>%
@@ -94,7 +101,7 @@ final_output <- result %>%
 print(final_output)
 
 # Optionally write to a file
-output_file <- file.path(base_dir, "KEGG_CountsRelativeAbundance_Output.txt")
+output_file <- "KEGG_CountsRelativeAbundance_Output.txt"
 write.table(final_output, output_file, sep = "\t", row.names = FALSE, quote = FALSE)
 ```
 

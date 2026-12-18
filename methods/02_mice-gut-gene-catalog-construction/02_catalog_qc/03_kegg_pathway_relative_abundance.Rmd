@@ -1,5 +1,5 @@
 ---
-title: "R Notebook"
+title: "KEGG pathway relative abundance"
 output: html_notebook
 ---
 
@@ -9,10 +9,9 @@ library(data.table)
 library(tidyverse)
 library(ggpubr)
 
-# Define directories
-base_dir <- "02_Data_Normalization/"
-input_dir <- file.path(base_dir, "Files")
-output_dir <- file.path(base_dir, "Results")
+# Outputs go to the current directory; inputs are pointed at their real
+# location in the file-paths block below (see methods/DATA_DEPENDENCIES.md).
+output_dir <- "."
 
 # Helper function: Read and clean KEGG annotations
 read_kegg <- function(file_path, col_select, sep_col = NULL) {
@@ -54,9 +53,10 @@ process_kegg_data <- function(kegg_file, abundance_file, key_col, output_file, n
   return(final_output)
 }
 
-# Define file paths
-kegg_modules_file <- file.path(input_dir, "01_Functions_AllGenes.tsv")
-relative_abundance_file <- file.path(input_dir, "normalized_counts_adjusted.csv")
+# Define file paths. 01_Functions is large and not in git (local all_together/
+# workspace, backed up); normalized_counts_adjusted.csv is the small example in data/.
+kegg_modules_file <- "../../../all_together/R_analysis/Share_Results_AllGenes/01_Functions_AllGenes.tsv"
+relative_abundance_file <- "../../../data/normalized_counts_adjusted.csv"
 
 # Process KEGG Modules
 kegg_modules_result <- process_kegg_data(

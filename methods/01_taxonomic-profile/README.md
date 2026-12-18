@@ -1,12 +1,12 @@
 # Step of [nf-core/taxprofiler](https://nf-co.re/taxprofiler)
-1. Read QC (FastQC)\n
-2. Performs optional read pre-processing\n
-    - Adapter clipping and merging (short-read: fastp, AdapterRemoval2)\n
-    - Low complexity and quality filtering (short-read: bbduk, PRINSEQ++)\n
-    - Host-read removal (short-read: BowTie2)\n
-    - Run merging\n
-3. Supports statistics for host-read removal (Samtools)\n
-4. Performs taxonomic classification and/or profiling using MetaPhlAn\n
+1. Read QC (FastQC)
+2. Performs optional read pre-processing
+    - Adapter clipping and merging (short-read: fastp, AdapterRemoval2)
+    - Low complexity and quality filtering (short-read: bbduk, PRINSEQ++)
+    - Host-read removal (short-read: BowTie2)
+    - Run merging
+3. Supports statistics for host-read removal (Samtools)
+4. Performs taxonomic classification and/or profiling using MetaPhlAn
 5. Present QC for raw reads (MultiQC)
 
 # Command line to execute [nf-core/taxprofiler](https://nf-co.re/taxprofiler):

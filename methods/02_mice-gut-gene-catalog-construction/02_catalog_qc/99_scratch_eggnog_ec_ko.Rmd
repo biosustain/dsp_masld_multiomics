@@ -1,5 +1,5 @@
 ---
-title: "R Notebook"
+title: "Scratch: EGGNog EC/KO summaries"
 output: html_notebook
 ---
 
@@ -8,7 +8,7 @@ output: html_notebook
 
 ```{r}
 library(readxl)
-meta_filename <- "Metadata.xlsx"
+meta_filename <- "../../../data/Metadata.xlsx"
 #meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 15)
 meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 30)
 meta_full$`Group No` <- factor(meta_full$`Group No`, levels = c("1", "2", "3"),                                labels = c("Chow", "CDAA-HF", "CDAA-HF+Abx"))
@@ -96,8 +96,9 @@ print(ko_summary_group)
 ```{r}
 library(tidyverse)
 
-# Set base directory
-base_dir <- "/Users/jasge/Documents/GitHub/mg_catalog_functions/RelativeAbundance_KEGG_Module/RA_Abundance/"
+# Set base directory. NOTE: New_EGGNog_*_AB.txt were not found in the workspace
+# (see methods/DATA_DEPENDENCIES.md); set this to wherever they are recovered.
+base_dir <- "RA_Abundance/"
 
 # Read metadata
 

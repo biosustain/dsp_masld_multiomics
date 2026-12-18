@@ -1,5 +1,5 @@
 ---
-title: "R Notebook"
+title: "Catalog QC plots"
 output: html_notebook
 ---
 ```{r}
@@ -7,7 +7,7 @@ output: html_notebook
 library(ggplot2)
 
 # Read the summary file
-summary_data <- read.table("zero_count_summary.txt", header = TRUE, sep = "\t")
+summary_data <- read.table("../../../all_together/00_Albert_Results/Results/zero_count_summary.txt", header = TRUE, sep = "\t")
 
 # Convert Filename to a factor to maintain order in the plot
 summary_data$Filename <- factor(summary_data$Filename, levels = summary_data$Filename)
@@ -161,7 +161,7 @@ ggplot(df, aes(x = Sample, y = Gene_Count)) +
 
 ```{r}
 # Load the sample data
-sample_data <- read.table("sample.tsv", header = TRUE, sep = "\t")
+sample_data <- read.table("../../../data/sample.tsv", header = TRUE, sep = "\t")
 
 # View the first few rows to check the structure of the data
 head(sample_data)
@@ -195,7 +195,7 @@ library(tidyverse)
 library(ggpubr)
 
 # Directory containing your files
-input_dir <- "01_Merged_FunctionalCatalog_Normalized"
+input_dir <- "../../../all_together/R_analysis/01_Merged_FunctionalCatalog_Normalized"
 output_dir <- "Filtered_FunctionalCatalog2"
 
 # Ensure the output directory exists
@@ -385,7 +385,7 @@ library(data.table)
 # Input and output file paths
 input_file <- "Merged_Stats_Functional_Filtered.tsv"
 output_file_relative_abundance <- "Relative_Abundance.tsv"
-output_file_tpm <- "/TPM.tsv"
+output_file_tpm <- "TPM.tsv"
 
 # Read the input data
 data <- fread(input_file)
@@ -454,7 +454,7 @@ library(tidyverse)
 library(ggpubr)
 
 # Directory containing your files
-input_dir <- "01_Merged_FunctionalCatalog_Normalized"
+input_dir <- "../../../all_together/R_analysis/01_Merged_FunctionalCatalog_Normalized"
 output_dir <- "Filtered_FunctionalCatalog"
 
 # Ensure the output directory exists
@@ -974,7 +974,7 @@ kegg <- read.delim("SmallTest/KEGG", sep = "\t", stringsAsFactors = FALSE)
 colnames(kegg) <- c("gene", "KEGG_Module1", "KEGG_Module2")
 
 # Read Counts data
-counts <- read.delim("/SmallTest/Counts", sep = "\t", stringsAsFactors = FALSE)
+counts <- read.delim("SmallTest/Counts", sep = "\t", stringsAsFactors = FALSE)
 colnames(counts) <- c("gene", "M01")
 
 # Reshape KEGG data to a long format (one module per row)
@@ -996,7 +996,7 @@ final_output <- merged_data %>%
 print(final_output)
 
 # Optionally write to a file
-write.table(final_output, "/SmallTest/KEGG_Count_Output.txt", sep = "\t", row.names = FALSE, quote = FALSE)
+write.table(final_output, "SmallTest/KEGG_Count_Output.txt", sep = "\t", row.names = FALSE, quote = FALSE)
 
 ```
 

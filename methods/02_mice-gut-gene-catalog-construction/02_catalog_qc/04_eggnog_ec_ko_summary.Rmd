@@ -1,5 +1,5 @@
 ---
-title: "Scratch: EGGNog EC/KO summaries"
+title: "eggNOG EC/KO summaries"
 output: html_notebook
 ---
 
@@ -32,8 +32,8 @@ base_dir <- "../../../data/"
 # Read metadata
 
 # Read both files
-ec_data <- read_tsv(file.path(base_dir, "New_EGGNog_ECNumber_AB.txt"))
-ko_data <- read_tsv(file.path(base_dir, "New_EGGNog_KEGG_KO_AB.txt"))
+ec_data <- read_tsv(file.path(base_dir, "eggnog_ec_abundance.txt"))
+ko_data <- read_tsv(file.path(base_dir, "eggnog_ko_abundance.txt"))
 
 # Extract EC Numbers and KEGG IDs
 ec_data_long <- ec_data %>%
@@ -102,8 +102,8 @@ base_dir <- "../../../data/"
 # Read metadata
 
 # Read both files
-ec_data <- read_tsv(file.path(base_dir, "New_EGGNog_ECNumber_AB.txt"))
-ko_data <- read_tsv(file.path(base_dir, "New_EGGNog_KEGG_KO_AB.txt"))
+ec_data <- read_tsv(file.path(base_dir, "eggnog_ec_abundance.txt"))
+ko_data <- read_tsv(file.path(base_dir, "eggnog_ko_abundance.txt"))
 
 # Reshape EC and KEGG data
 ec_data_long <- ec_data %>%

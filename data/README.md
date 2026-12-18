@@ -14,5 +14,5 @@ the backup — see [`../methods/DATA_DEPENDENCIES.md`](../methods/DATA_DEPENDENC
 | `MetaphlanAbundance_upSpecies.rds` | `MaY_TaxProfiler/new/` | Species abundance matrix (30 shotgun samples × 452 taxa) — input to `methods/04`. |
 | `MetaphlanAnnotations_upSpecies.rds` | `MaY_TaxProfiler/new/` | Species taxonomy annotation — input to `methods/04`. |
 | `metadata.tsv` | derived from `Metadata.xlsx` | Tidy metadata for `methods/04`: `Sample`, `Group` (Chow/CDAHFD/CDAHFD_Abx), `Week`, etc. |
-| `New_EGGNog_ECNumber_AB.txt` | gene-catalog functional annotation | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30) — input to `99_scratch_eggnog_ec_ko.Rmd`. |
-| `New_EGGNog_KEGG_KO_AB.txt` | gene-catalog functional annotation | Per-sample relative abundance of KEGG KO terms (8,634 KO × M01–M30) — input to `99_scratch_eggnog_ec_ko.Rmd`. |
+| `eggnog_ec_abundance.txt` | gene-catalog functional annotation | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30) — input to `04_eggnog_ec_ko_summary.Rmd`. |
+| `eggnog_ko_abundance.txt` | gene-catalog functional annotation | Per-sample relative abundance of KEGG KO terms (8,634 KO × M01–M30) — input to `04_eggnog_ec_ko_summary.Rmd`. |

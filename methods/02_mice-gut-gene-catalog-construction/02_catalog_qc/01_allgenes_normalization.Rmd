@@ -501,7 +501,6 @@ library(readr)
 
 # Input Files
 #01_Functions_AllGenes.tsv and 02_Counts_AllGenes_PerSample.tsv
-#/Users/jasge/Documents/01_Gene_Catalog/R_analysis/Share_Results_AllGenes/New/TESTE2
 
 
 # Step 1: Read the input file and select columns 1 and 4

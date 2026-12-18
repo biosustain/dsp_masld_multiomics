@@ -8,6 +8,7 @@ the local data workspace — see [`../methods/DATA_DEPENDENCIES.md`](../methods/
 | File | Source | What it is |
 |------|--------|------------|
 | `Metadata.xlsx` | study metadata | Study sample metadata: sample name, mouse ID, group, diet, week, tissue. |
+| `sample.tsv` | derived from catalog coverage | Per-sample gene counts before (`D1`, detected ≥1 read) and after (`D2`, kept ≥2 reads) the catalog read filter, M01–M30 — supporting data for the ≥2-read threshold. |
 | `normalized_counts_adjusted.csv` | functional catalog | Example subset (header CSV `gene_id, M01…M30`) of normalized relative abundance; the full matrix is regenerated from `02_Counts_AllGenes_PerSample.tsv` by `01_allgenes_normalization.Rmd`. |
 | `merged_abundance_table.tsv` | taxprofiler output | MetaPhlAn merged abundance table. |
 | `MetaphlanAbundance_upSpecies.rds` | taxprofiler output | Species abundance matrix (30 shotgun samples × 452 taxa) — input to `methods/04`. |

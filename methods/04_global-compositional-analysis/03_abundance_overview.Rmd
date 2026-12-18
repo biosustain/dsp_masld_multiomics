@@ -208,7 +208,7 @@ pbar_sum <- ggplot(abundance_summary,
 pbar_sum
 
 # Save it as a png
-ggsave("results/report/03_Abundance-overview/02_top10_species_per_area_sampling.png",
+ggsave("results/report/03_Abundance-overview/02_top10_species_per_group_week.png",
        width = 8, height = 6, dpi = 300)
 
 ```

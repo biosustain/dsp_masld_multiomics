@@ -356,7 +356,7 @@ dispersion_box <- ggplot(dispersion_plot_data,
 dispersion_box
 
 # Save it as a png
-ggsave("results/report/02_Beta-diversity/04_dispersion_plot_sampling.png",
+ggsave("results/report/02_Beta-diversity/04_dispersion_plot_week.png",
        width = 5, height = 4, dpi = 300)
 ```
 

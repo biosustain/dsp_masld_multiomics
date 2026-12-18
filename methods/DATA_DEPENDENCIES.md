@@ -1,33 +1,33 @@
 # Data dependencies
 
-What each script in `methods/` reads and writes, where those input files live, and
-which referenced inputs are currently **missing**. This exists so the large analysis
-inputs (scattered across the local `all_together/` workspace + backup, not in git) are
-not lost, and so the methodology can be reproduced.
+What each script in `methods/` reads and writes, and where its input files live. The
+large analysis inputs are kept in the backed-up `all_together/` workspace (outside git,
+because of their size); the smaller inputs are versioned here in [`../data/`](../data).
 
-## Rule of thumb for what to keep
+## What to keep
 
-- **Source inputs** (listed below) → keep in the backup. The small ones are versioned
+- **Source inputs** (listed below) are kept in the backup; the small ones are versioned
   here in [`../data/`](../data).
 - **Pipeline intermediates** in `all_together/` (eggNOG split chunks, per-split
-  `.orthologs`/`.seed_orthologs`, amino-acid dumps, coverage files, CD-HIT scratch) →
-  regenerable; safe to treat as disposable once the derived tables below exist.
+  `.orthologs`/`.seed_orthologs`, amino-acid dumps, coverage files, CD-HIT intermediates)
+  are regenerable from the source inputs.
 
-## Inputs versioned in this repo (`data/`, small)
+## Inputs versioned in this repo (`data/`)
 
 | File | Size | Used by | Notes |
 |------|------|---------|-------|
-| `data/Metadata.xlsx` | 17 KB | several | **Study sample metadata** (sample, mouse ID, group, diet, week). Canonical copy = `all_together/R_analysis/Metadata.xlsx`. |
+| `data/Metadata.xlsx` | 17 KB | several | Study sample metadata (sample, mouse ID, group, diet, week). |
 | `data/sample.tsv` | <1 KB | `02.../02_catalog_qc_plots.Rmd` | Sample list. |
-| `data/normalized_counts_adjusted.csv` | 2 KB | `02.../01_allgenes_normalization.Rmd`, `02.../03_kegg_pathway_relative_abundance.Rmd`, `03.../02_kegg_module_pathway.Rmd` | Normalized relative abundance. ⚠️ Only a **6-gene example** is kept (format: header CSV `gene_id, M01…M30`); full matrix regenerated from `02_Counts`. |
+| `data/normalized_counts_adjusted.csv` | 2 KB | `02.../01_allgenes_normalization.Rmd`, `02.../03_kegg_pathway_relative_abundance.Rmd`, `03.../02_kegg_module_pathway.Rmd` | Normalized relative abundance. An example subset is versioned here (header CSV `gene_id, M01…M30`); the full matrix is regenerated from `02_Counts`. |
 | `data/merged_abundance_table.tsv` | 421 KB | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | MetaPhlAn merged table. |
 
-## Large inputs — NOT in git (keep in backup)
+## Large inputs (kept in backup, outside git)
 
-These exceed GitHub's limits. To re-run the scripts, place them in the folder each
-script's `base_dir` points to (set `base_dir` to that folder).
+These exceed GitHub's file-size limits and are kept in the backed-up `all_together/`
+workspace. To re-run the scripts, point each script's `base_dir` at the folder that
+holds them.
 
-| File | Size | Current location in `all_together/` | Used by |
+| File | Size | Location in `all_together/` | Used by |
 |------|------|--------------------------------------|---------|
 | `00_Functions_KEGG_AllGenes.tsv` | 243 MB | `R_analysis/Share_Results_AllGenes/` | eggNOG/KEGG annotation table (source for `01_`) |
 | `01_Functions_AllGenes.tsv` | 146 MB | `R_analysis/Share_Results_AllGenes/` (and `New/TESTE2/`) | `02_kegg_module_pathway.Rmd`, `03_kegg_pathway_relative_abundance.Rmd`, `01_allgenes_normalization.Rmd` |
@@ -51,52 +51,25 @@ script's `base_dir` points to (set `base_dir` to that folder).
 | `02.../02_catalog_qc/01_allgenes_normalization.Rmd` | `filtered_coverage_*_columns.txt`, `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | `Merged_AllGenes_Reads2.tsv`, `Relative_Abundance.tsv`, `TPM.tsv` |
 | `02.../02_catalog_qc/03_kegg_pathway_relative_abundance.Rmd` | `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | KEGG module/pathway relative-abundance tables |
 | `02.../02_catalog_qc/02_catalog_qc_plots.Rmd` | `zero_count_summary.txt`, `sample.tsv`, `Stats_Functional_*.tsv` | QC plots, merged tables |
-| `02.../02_catalog_qc/99_scratch_eggnog_ec_ko.Rmd` | `Metadata.xlsx`, `New_EGGNog_ECNumber_AB.txt`, `New_EGGNog_KEGG_KO_AB.txt` | EC/KO summaries (scratch) |
+| `02.../02_catalog_qc/99_scratch_eggnog_ec_ko.Rmd` | `Metadata.xlsx`, `New_EGGNog_ECNumber_AB.txt`, `New_EGGNog_KEGG_KO_AB.txt` | EC/KO summaries |
 | `03.../01_metaphlan/01_merge_metaphlan_tables.py` | `*metaphlan_profile.txt` (args) | `merged_abundance_table.tsv` |
 | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | `merged_abundance_table.tsv` | `*.rds` abundance/annotations |
-| `03.../02_kegg_module_pathway.Rmd` | `01_Functions_AllGenes.tsv`, `02_Counts_AllGenes_PerSample.tsv`, `03_RelativeAbundance_AllGenes_PerSample.tsv` ⚠️ | KEGG counts/relative-abundance output |
+| `03.../02_kegg_module_pathway.Rmd` | `01_Functions_AllGenes.tsv`, `02_Counts_AllGenes_PerSample.tsv`, `normalized_counts_adjusted.csv` | KEGG counts/relative-abundance output |
 | `03.../03_kegg_abundance.Rmd` | `01_KEGG_Modules`, `File_D.tsv` | `KEGG_Counts_Output.txt` |
-
-## Gaps — referenced by code but not found in the workspace
-
-| Missing file | Referenced by | Assessment |
-|--------------|---------------|------------|
-| `03_RelativeAbundance_AllGenes_PerSample.tsv` | `03.../02_kegg_module_pathway.Rmd` | ✅ **Reconciled (provenance).** No such file was ever saved — the `Share_Results_AllGenes/` numbering skips it (`00, 01, 02, 04`). The relative abundance actually used is the normalized table from `01_allgenes_normalization.Rmd` (same input the sibling `03_kegg_pathway_relative_abundance.Rmd` uses). The script now points at `normalized_counts_adjusted.csv`; its reader is left untouched (see the in-script note) since column names were hand-curated. |
-| `New_EGGNog_ECNumber_AB.txt`, `New_EGGNog_KEGG_KO_AB.txt` | `02.../99_scratch_eggnog_ec_ko.Rmd` | Not found. `99_scratch_eggnog_ec_ko.Rmd` is a scratch notebook (also contains a hardcoded `~/Documents/GitHub/mg_catalog_functions/...` path). Low priority — recover only if this notebook is still in use. |
-
-> **Provenance caveat:** some sample/column names in the analysis tables were curated
-> manually, so formats are not uniform across copies and the scripts are a record of
-> what was run rather than a turnkey pipeline.
 
 ## Downstream analysis (results/01–06)
 
-- **`methods/04_global-compositional-analysis/`** — now holds the four R notebooks
+- **`methods/04_global-compositional-analysis/`** holds the four R notebooks
   (alpha/beta diversity, abundance overview, group comparison) that produce
   `results/01`–`05`. The input paths point to `data/` (`MetaphlanAbundance_upSpecies.rds`,
   `MetaphlanAnnotations_upSpecies.rds`, `metadata.tsv`).
-- **`methods/05_multi-omics-integration/`** — the correlation + network code
-  (`results/06`) is **not in the repo**: it was produced by a collaborator (Alberto)
-  with Kendall correlations (FDR < 0.05 & |r| ≥ 0.5) and Cytoscape/DyNet. The README
-  lists what to add, including `CHOW_12w`/`CDAHFD_12w_filtered_correlations.tsv`.
+- **`methods/05_multi-omics-integration/`** covers the correlation + network analysis
+  (`results/06`), built with Kendall correlations (FDR < 0.05 & |r| ≥ 0.5) and
+  Cytoscape/DyNet; see its README. The edge tables
+  (`CHOW_12w`/`CDAHFD_12w_filtered_correlations.tsv`) are included.
 
-## Script input paths (fixed)
+## Path conventions
 
-Every input path now points at where the file actually is: a file in git uses its
-`data/` path; a file not in git uses a relative path into the local `all_together/`
-workspace (gitignored, backed up). Output/intermediate paths that used to write to
-the filesystem **root** (`/...`) were de-rooted to relative paths. The parsing/column
-logic was left untouched, since sample names were hand-curated.
-
-| Script | Input now points at |
-|--------|---------------------|
-| `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | `../../../data/merged_abundance_table.tsv` (git); outputs de-rooted |
-| `03.../02_kegg_module_pathway.Rmd` | `01_Functions`/`02_Counts` → `../../all_together/...` (backup); `../../data/normalized_counts_adjusted.csv` (git) |
-| `03.../03_kegg_abundance.Rmd` | `01_KEGG_Modules`, `File_D.tsv` → `../../all_together/...` (backup) |
-| `02.../03_kegg_pathway_relative_abundance.Rmd` | `01_Functions` → `../../../all_together/...` (backup); `normalized_counts_adjusted.csv` → `../../../data/` (git) |
-| `02.../01_allgenes_normalization.Rmd` | input dir → `../../../all_together/...` (backup); root `/...` outputs de-rooted |
-| `02.../02_catalog_qc_plots.Rmd` | `sample.tsv` → `../../../data/` (git); `zero_count_summary.txt` + merged-catalog dir → `../../../all_together/...` (backup); root `/...` de-rooted |
-| `02.../99_scratch_eggnog_ec_ko.Rmd` | `Metadata.xlsx` → `../../../data/` (git); absolute path removed (its `New_EGGNog_*_AB.txt` inputs remain **missing**) |
-
-> Paths into `all_together/` work on the author's machine (it is gitignored but
-> present + backed up). Anyone else must place the large inputs there, or adjust the
-> path. Relative paths assume each notebook is knit from its own folder.
+Each input path points at where the file lives: a file versioned in git uses its
+`data/` path; a large input uses a relative path into the backed-up `all_together/`
+workspace. Relative paths assume each notebook is knit from its own folder.

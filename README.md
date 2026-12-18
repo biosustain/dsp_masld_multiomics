@@ -25,7 +25,7 @@ Analysis code for each step is in [`methods/`](methods):
 5. [Multi-omics integration](methods/05_multi-omics-integration)
 
 See [`methods/DATA_DEPENDENCIES.md`](methods/DATA_DEPENDENCIES.md) for the map of
-which input file each script needs, where it lives, and which are missing.
+which input file each script needs and where it lives.
 
 ## Results
 

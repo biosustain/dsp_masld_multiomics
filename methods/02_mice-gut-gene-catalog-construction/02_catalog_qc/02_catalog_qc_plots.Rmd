@@ -6,8 +6,10 @@ output: html_notebook
 # Load necessary library
 library(ggplot2)
 
-# Read the summary file
-summary_data <- read.table("../../../all_together/00_Albert_Results/Results/zero_count_summary.txt", header = TRUE, sep = "\t")
+# Read the summary file (large inputs not in git). Set DATA_ROOT to your local data
+# workspace; see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+summary_data <- read.table(file.path(DATA_ROOT, "zero_count_summary.txt"), header = TRUE, sep = "\t")
 
 # Convert Filename to a factor to maintain order in the plot
 summary_data$Filename <- factor(summary_data$Filename, levels = summary_data$Filename)
@@ -194,8 +196,9 @@ ggplot(sample_data, aes(x = Sample)) +
 library(tidyverse)
 library(ggpubr)
 
-# Directory containing your files
-input_dir <- "../../../all_together/R_analysis/01_Merged_FunctionalCatalog_Normalized"
+# Merged normalized catalog (large, not in git); see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+input_dir <- file.path(DATA_ROOT, "merged_catalog_normalized")
 output_dir <- "Filtered_FunctionalCatalog2"
 
 # Ensure the output directory exists
@@ -453,8 +456,9 @@ cat("Relative abundance and TPM calculation completed. Results saved to:\n",
 library(tidyverse)
 library(ggpubr)
 
-# Directory containing your files
-input_dir <- "../../../all_together/R_analysis/01_Merged_FunctionalCatalog_Normalized"
+# Merged normalized catalog (large, not in git); see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+input_dir <- file.path(DATA_ROOT, "merged_catalog_normalized")
 output_dir <- "Filtered_FunctionalCatalog"
 
 # Ensure the output directory exists

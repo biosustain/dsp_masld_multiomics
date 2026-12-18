@@ -53,9 +53,10 @@ process_kegg_data <- function(kegg_file, abundance_file, key_col, output_file, n
   return(final_output)
 }
 
-# Define file paths. 01_Functions is large and not in git (local all_together/
-# workspace, backed up); normalized_counts_adjusted.csv is the small example in data/.
-kegg_modules_file <- "../../../all_together/R_analysis/Share_Results_AllGenes/01_Functions_AllGenes.tsv"
+# File paths. 01_Functions is large and not in git — set DATA_ROOT to your local data
+# workspace (see methods/DATA_DEPENDENCIES.md); normalized_counts_adjusted.csv is in data/.
+DATA_ROOT <- "path/to/data_workspace"
+kegg_modules_file <- file.path(DATA_ROOT, "functional_catalog", "01_Functions_AllGenes.tsv")
 relative_abundance_file <- "../../../data/normalized_counts_adjusted.csv"
 
 # Process KEGG Modules

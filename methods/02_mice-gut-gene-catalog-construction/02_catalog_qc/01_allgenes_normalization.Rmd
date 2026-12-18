@@ -12,9 +12,10 @@ output: html_notebook
 library(tidyverse)
 library(ggpubr)
 
-# Directory containing your files
-# External input dir (large, not in git): local all_together/ workspace, backed up.
-input_dir <- "../../../all_together/R_analysis/All_Genes_NoANwithFunction"
+# Per-gene coverage inputs (large, not in git). Set DATA_ROOT to your local data
+# workspace; see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+input_dir <- file.path(DATA_ROOT, "allgenes_coverage")
 output_dir <- "Filtered_2reads"
 
 # Ensure the output directory exists
@@ -172,8 +173,9 @@ fwrite(output, "normalized_counts_adjusted.csv")
 #### Now add the module normalization
 
 
-# Define the base working directory
-base_dir <- "TESTE2"
+# Functional-catalog inputs (large, not in git); see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+base_dir <- file.path(DATA_ROOT, "functional_catalog")
 
 # Input Files
 kegg_modules_file <- file.path(base_dir, "01_Functions_AllGenes.tsv")

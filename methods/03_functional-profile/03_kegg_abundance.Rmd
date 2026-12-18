@@ -15,8 +15,10 @@ library(readr)
 
 # Read KEGG data
 ```{r}
-# Not in git (large): path points at the local all_together/ workspace (backed up).
-kegg <- read.delim("../../all_together/R_analysis/Share_Results_AllGenes/New/01_KEGG_Modules",
+# Large inputs, not in git. Set DATA_ROOT to your local data workspace; see
+# methods/DATA_DEPENDENCIES.md.
+DATA_ROOT <- "path/to/data_workspace"
+kegg <- read.delim(file.path(DATA_ROOT, "functional_catalog", "01_KEGG_Modules"),
                    sep = "\t",
                    row.names = NULL,
                    stringsAsFactors = FALSE)
@@ -27,7 +29,8 @@ kegg <- read.delim("../../all_together/R_analysis/Share_Results_AllGenes/New/01_
 # Read Counts data
 
 ```{r}
-counts <- read.delim("../../all_together/R_analysis/Share_Results_AllGenes/New/File_D.tsv", sep = "\t", stringsAsFactors = FALSE)
+DATA_ROOT <- "path/to/data_workspace"
+counts <- read.delim(file.path(DATA_ROOT, "functional_catalog", "File_D.tsv"), sep = "\t", stringsAsFactors = FALSE)
 colnames(counts)[1] <- "gene"  # Ensure the first column is named 'gene'
 ```
 

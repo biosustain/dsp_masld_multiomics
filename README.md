@@ -48,5 +48,5 @@ All figures and tables from the paper are in [`results/`](results) — see its
 | [`data_submission/`](data_submission) | ENA raw-read deposit records (accessions, sample metadata, checklists) |
 | [`revision/`](revision) | Working area for the reviewer-revision round |
 
-The raw reads and large pipeline intermediates (the local `all_together/`
-workspace) are kept in backup and are **not** part of this repository.
+The raw reads and large pipeline intermediates (a local data workspace) are kept
+in backup and are **not** part of this repository.

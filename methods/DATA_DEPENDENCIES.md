@@ -1,16 +1,17 @@
 # Data dependencies
 
 What each script in `methods/` reads and writes, and where its input files live. The
-large analysis inputs are kept in the backed-up `all_together/` workspace (outside git,
-because of their size); the smaller inputs are versioned here in [`../data/`](../data).
+large analysis inputs are kept in a local data workspace (referred to in the scripts as
+`DATA_ROOT`, not in git because of their size); the smaller inputs are versioned here in
+[`../data/`](../data).
 
 ## What to keep
 
-- **Source inputs** (listed below) are kept in the backup; the small ones are versioned
-  here in [`../data/`](../data).
-- **Pipeline intermediates** in `all_together/` (eggNOG split chunks, per-split
-  `.orthologs`/`.seed_orthologs`, amino-acid dumps, coverage files, CD-HIT intermediates)
-  are regenerable from the source inputs.
+- **Source inputs** (listed below) are kept in the data workspace; the small ones are
+  versioned here in [`../data/`](../data).
+- **Pipeline intermediates** (eggNOG split chunks, per-split `.orthologs`/`.seed_orthologs`,
+  amino-acid dumps, coverage files, CD-HIT intermediates) are regenerable from the source
+  inputs.
 
 ## Inputs versioned in this repo (`data/`)
 
@@ -23,23 +24,23 @@ because of their size); the smaller inputs are versioned here in [`../data/`](..
 | `data/eggnog_ec_abundance.txt` | 1.2 MB | `02.../04_eggnog_ec_ko_summary.Rmd` | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30). |
 | `data/eggnog_ko_abundance.txt` | 3.5 MB | `02.../04_eggnog_ec_ko_summary.Rmd` | Per-sample relative abundance of KEGG KO terms (8,634 KO × M01–M30). |
 
-## Large inputs (kept in backup, outside git)
+## Large inputs (not in git)
 
-These exceed GitHub's file-size limits and are kept in the backed-up `all_together/`
-workspace. To re-run the scripts, point each script's `base_dir` at the folder that
-holds them.
+These exceed GitHub's file-size limits and live in your local data workspace. To re-run
+the scripts, set each script's `DATA_ROOT` to that workspace and place the files in the
+sub-folders below.
 
-| File | Size | Location in `all_together/` | Used by |
-|------|------|--------------------------------------|---------|
-| `00_Functions_KEGG_AllGenes.tsv` | 243 MB | `R_analysis/Share_Results_AllGenes/` | eggNOG/KEGG annotation table (source for `01_`) |
-| `01_Functions_AllGenes.tsv` | 146 MB | `R_analysis/Share_Results_AllGenes/` (and `New/TESTE2/`) | `02_kegg_module_pathway.Rmd`, `03_kegg_pathway_relative_abundance.Rmd`, `01_allgenes_normalization.Rmd` |
-| `02_Counts_AllGenes_PerSample.tsv` | 232 MB | `R_analysis/Share_Results_AllGenes/` | `02_kegg_module_pathway.Rmd` |
-| `04_TPM_AllGenes_PerSample.tsv` | 693 MB | `R_analysis/Share_Results_AllGenes/` | TPM-normalized per-sample abundance |
-| `File_D.tsv` | 101 MB | `R_analysis/Share_Results_AllGenes/New/` | `03_kegg_abundance.Rmd` |
-| `01_KEGG_Modules` | 15 MB | `R_analysis/Share_Results_AllGenes/New/` | `03_kegg_abundance.Rmd` |
-| `Relative_Abundance.tsv` | 653 MB | `R_analysis/Filtered_FunctionalCatalog2/` | produced + reused by `02.../*.Rmd` |
-| `TPM.tsv` | 693 MB | `R_analysis/.../Filtered_2reads/Merged/` | produced by `01_allgenes_normalization.Rmd` |
-| `clustered2_mice_gut_catalog.fa` | ~1 GB | `Organize_All_Files/`, `00_Albert_Results/Results/CDHIT/` | catalog QC scripts (fasta input) |
+| File | Size | Location (under `DATA_ROOT`) | Used by |
+|------|------|------------------------------|---------|
+| `00_Functions_KEGG_AllGenes.tsv` | 243 MB | `functional_catalog/` | eggNOG/KEGG annotation table (source for `01_`) |
+| `01_Functions_AllGenes.tsv` | 146 MB | `functional_catalog/` | `02_kegg_module_pathway.Rmd`, `03_kegg_pathway_relative_abundance.Rmd`, `01_allgenes_normalization.Rmd` |
+| `02_Counts_AllGenes_PerSample.tsv` | 232 MB | `functional_catalog/` | `02_kegg_module_pathway.Rmd` |
+| `04_TPM_AllGenes_PerSample.tsv` | 693 MB | `functional_catalog/` | TPM-normalized per-sample abundance |
+| `File_D.tsv` | 101 MB | `functional_catalog/` | `03_kegg_abundance.Rmd` |
+| `01_KEGG_Modules` | 15 MB | `functional_catalog/` | `03_kegg_abundance.Rmd` |
+| `Relative_Abundance.tsv` | 653 MB | script output | produced + reused by `02.../*.Rmd` |
+| `TPM.tsv` | 693 MB | script output | produced by `01_allgenes_normalization.Rmd` |
+| `clustered2_mice_gut_catalog.fa` | ~1 GB | `catalog_fasta/` | catalog QC scripts (fasta input) |
 
 ## Per-script input → output
 
@@ -72,6 +73,6 @@ holds them.
 
 ## Path conventions
 
-Each input path points at where the file lives: a file versioned in git uses its
-`data/` path; a large input uses a relative path into the backed-up `all_together/`
+A file versioned in git is read from its `data/` path. A large input is read through the
+`DATA_ROOT` variable each script sets near the top — point it at your local data
 workspace. Relative paths assume each notebook is knit from its own folder.

@@ -261,6 +261,66 @@ between-sample distances are preserved almost perfectly (Mantel r ≥ 0.9999); t
 therefore a conservative, reproducibility-motivated choice that does not drive any compositional
 conclusion — a higher cutoff would change only which rare genes are catalogued, not the biology.
 
+**Caveat — the sample-level test is necessary but not sufficient.** Bray-Curtis is
+abundance-weighted, so removing genes at 1–2 reads (which contribute almost nothing to the
+distances) can barely move the ordination by construction; the Mantel r ≈ 1 is close to guaranteed
+and says nothing about *feature-level* results. The test that matches the downstream use (genes and
+functions) must be done at the feature level.
+
+### Function-level sensitivity (KEGG modules, Chow vs CDAHFD)
+
+For each threshold we aggregated per-gene reads to KEGG modules (`KEGG_Module` in the functional
+catalog), normalised, and tested every module Chow vs CDAHFD (Wilcoxon, BH-FDR), then compared the
+differential results across thresholds.
+
+```{r func_sensitivity, eval=FALSE}
+library(data.table)
+func_dir <- file.path(DATA_ROOT, "merged_catalog_normalized")   # Stats_Functional_M*.tsv
+grp <- c(rep("Chow", 12), rep("CDAHFD", 12))                    # M01-12 vs M13-24
+
+L <- lapply(1:24, function(i) {
+  dt <- fread(file.path(func_dir, sprintf("Stats_Functional_M%02d.tsv", i)),
+              sep = "\t", header = TRUE, quote = "", fill = TRUE,
+              select = c(1, 2, 3, 21), col.names = c("gene","length","numreads","module"))
+  dt[!is.na(numreads) & module != "-" & module != ""][, sample := i]
+})
+long <- rbindlist(L)
+long <- long[, .(module = unlist(strsplit(module, ","))),
+             by = .(gene, length = as.numeric(length), numreads = as.numeric(numreads), sample)]
+long <- long[module != "" & module != "-"]
+
+module_mat <- function(t) {                                     # module x sample relative abundance
+  sub <- long[numreads >= t]
+  sub <- merge(sub, sub[, .(total = sum(numreads)), by = sample], by = "sample")
+  sub[, relab := (numreads / length) / total]
+  m <- dcast(sub[, .(ab = sum(relab)), by = .(module, sample)], module ~ sample, value.var = "ab", fill = 0)
+  M <- as.matrix(m[, -1]); rownames(M) <- m$module; M
+}
+da <- function(M) {                                            # Chow vs CDAHFD per module
+  M <- M[rowSums(M > 0) >= 3, ]; eps <- min(M[M > 0]) / 2
+  p <- apply(M, 1, function(v) suppressWarnings(wilcox.test(v[13:24], v[1:12])$p.value))
+  data.table(module = rownames(M), padj = p.adjust(p, "BH"),
+             l2fc = log2((rowMeans(M[, 13:24]) + eps) / (rowMeans(M[, 1:12]) + eps)))
+}
+res <- lapply(c(1, 2, 3), function(t) da(module_mat(t)))
+sig <- lapply(res, function(r) r[padj < 0.05, module])
+# Jaccard(sig) and Spearman(l2fc) vs the >=2 solution -> table below / func_threshold_sensitivity.png
+```
+
+Result (Chow vs CDAHFD):
+
+| threshold | modules tested | significant (BH<0.05) | Jaccard vs `>= 2` | log2FC Spearman vs `>= 2` |
+|---|---|---|---|---|
+| `>= 1` | 670 | 334 | 0.965 | 0.992 |
+| `>= 2` | 662 | 336 | — | — |
+| `>= 3` | 623 | 335 | 0.928 | 0.984 |
+
+The number of significant modules (~335) is essentially unchanged, 93–97% of the significant set is
+shared, and the effect sizes are almost perfectly correlated (Spearman 0.98–0.99;
+`func_threshold_sensitivity.png`). Between `>= 2` and `>= 3` only ~25 modules move across the
+FDR < 0.05 line (13 lost, 12 gained) — a small churn at the significance boundary. So the
+feature-level conclusions that actually enter the paper do not depend on the read-count threshold.
+
 ## Interpreting panel B: prevalence is confounded by sequencing depth
 
 Prevalence drops sharply above 24 samples. This is a depth artefact, not biology: six samples

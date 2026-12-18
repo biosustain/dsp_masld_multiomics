@@ -133,11 +133,8 @@ output_file_tpm <- "TPM.tsv"
 # Read the input data
 data <- fread(input_file)
 
-test <- head(data)
 # Replace NA in the dataset with 0
-test[is.na(test)] <- 0
-
-data <- test
+data[is.na(data)] <- 0
 
 
 # Extract gene lengths and sample columns

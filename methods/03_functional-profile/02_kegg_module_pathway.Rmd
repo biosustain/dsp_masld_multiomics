@@ -38,7 +38,7 @@ Total_Abundance <- read_tsv(counts_file, col_names = FALSE, show_col_types = FAL
   filter(X1 %in% kegg_modules$X1)
 
 # Step 3: Read the relative abundance file and filter rows based on the extracted IDs
-Relative_Abundance <- read_tsv(relative_abundance_file, col_names = FALSE, show_col_types = FALSE) %>%
+Relative_Abundance <- read_csv(relative_abundance_file, col_names = FALSE, show_col_types = FALSE) %>%
   filter(X1 %in% kegg_modules$X1)
 
 # Define the new column names for the relative abundance file

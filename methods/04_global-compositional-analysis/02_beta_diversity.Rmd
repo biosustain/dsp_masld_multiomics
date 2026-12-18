@@ -254,9 +254,9 @@ ggsave("results/report/02_Beta-diversity/02_PCoA_with_loadings.png",
 
 # Permutational multivariate analysis of variance (PERMANOVA)
 
-Before running a PERMANOVA test let's assess the data dispersion within the areas and within sampling dates. High dispersion of data within the groups could affect the analysis of variance test as this test assumes homogeneity of variance 
+Before running a PERMANOVA test let's assess the data dispersion within the diet groups and within the weeks. High dispersion of data within the groups could affect the analysis of variance test as this test assumes homogeneity of variance 
 
-**Dispersion for Area**
+**Dispersion for Group (diet)**
 
 ## Distance to centroid (dispersion)
 
@@ -273,7 +273,7 @@ dispersion_table <- permutest(dispersion,
 dispersion_table
 ```
 
-**There is a significant dispersion of the data points among the areas**
+**There is a significant dispersion of the data points among the groups**
 
 ### Dispersion boxplots
 
@@ -307,7 +307,7 @@ ggsave("results/report/02_Beta-diversity/03_dispersion_plot.png",
        width = 6, height = 4, dpi = 300)
 ```
 
-## Dispersion for Sampling
+## Dispersion for Week
 
 **Distance to centroid (dispersion)**
 
@@ -325,7 +325,7 @@ dispersion_table
 
 ```
 
-**There is a significant dispersion of the data points between the sampling dates**
+**There is a significant dispersion of the data points between the weeks**
 
 ### Dispersion boxplots
 
@@ -373,7 +373,7 @@ with caution, and you should consider additional analyses.
 
 - TODO: complain if not at least color group OR shape group is given
 - With all data
-- Both factors: area and sampling data significantly explain the compositional 
+- Both factors: group (diet) and week significantly explain the compositional 
 - variance among the samples. These results should be interpreted with caution 
 - as there is significant differences in dispersion among the groups.
 

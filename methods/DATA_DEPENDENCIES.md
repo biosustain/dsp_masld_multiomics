@@ -18,7 +18,6 @@ large analysis inputs are kept in a local data workspace (referred to in the scr
 | File | Size | Used by | Notes |
 |------|------|---------|-------|
 | `data/Metadata.xlsx` | 17 KB | several | Study sample metadata (sample, mouse ID, group, diet, week). |
-| `data/sample.tsv` | <1 KB | — | Sample list (legacy; no longer read by any script). |
 | `data/normalized_counts_adjusted.csv` | 2 KB | `02.../01_allgenes_normalization.Rmd`, `02.../03_kegg_pathway_relative_abundance.Rmd`, `03.../02_kegg_module_pathway.Rmd` | Normalized relative abundance. An example subset is versioned here (header CSV `gene_id, M01…M30`); the full matrix is regenerated from `02_Counts`. |
 | `data/merged_abundance_table.tsv` | 421 KB | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | MetaPhlAn merged table. |
 | `data/eggnog_ec_abundance.txt` | 1.2 MB | `02.../04_eggnog_ec_ko_summary.Rmd` | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30). |

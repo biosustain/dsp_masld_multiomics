@@ -347,7 +347,7 @@ dispersion_box <- ggplot(dispersion_plot_data,
   
   theme_bw() +
   
-  scale_fill_manual(values = c("red", "blue")) +
+  scale_fill_manual(values = c("6" = "red", "12" = "blue")) +
   
   labs(title = "Dispersion (week variability)",
        x = "Week",
@@ -371,7 +371,6 @@ with caution, and you should consider additional analyses.
 
 **Differences among treatment groups**
 
-- TODO: complain if not at least color group OR shape group is given
 - With all data
 - Both factors: group (diet) and week significantly explain the compositional 
 - variance among the samples. These results should be interpreted with caution 

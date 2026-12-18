@@ -18,11 +18,10 @@ library(readr)
 ## Preparing the data
 
 ```{r}
-# 01_Functions / 02_Counts are large and not in git. Set DATA_ROOT to your local data
+# 01_Functions_AllGenes.tsv is large and not in git. Set DATA_ROOT to your local data
 # workspace; see methods/DATA_DEPENDENCIES.md.
 DATA_ROOT <- "path/to/data_workspace"
 kegg_modules_file <- file.path(DATA_ROOT, "functional_catalog", "01_Functions_AllGenes.tsv")
-counts_file <- file.path(DATA_ROOT, "functional_catalog", "02_Counts_AllGenes_PerSample.tsv")
 # The per-sample relative abundance used downstream is the normalized table written by
 # 01_allgenes_normalization.Rmd (a small example is in data/).
 relative_abundance_file <- "../../data/normalized_counts_adjusted.csv"
@@ -33,11 +32,7 @@ kegg_modules <- read_tsv(kegg_modules_file, col_names = FALSE, show_col_types = 
   filter(X4 != "-") %>%
   separate_rows(X4, sep = ",")
 
-# Step 2: Read the counts file and filter rows based on the extracted IDs
-Total_Abundance <- read_tsv(counts_file, col_names = FALSE, show_col_types = FALSE) %>%
-  filter(X1 %in% kegg_modules$X1)
-
-# Step 3: Read the relative abundance file and filter rows based on the extracted IDs
+# Step 2: Read the relative abundance file and filter rows based on the extracted IDs
 Relative_Abundance <- read_csv(relative_abundance_file, col_names = FALSE, show_col_types = FALSE) %>%
   filter(X1 %in% kegg_modules$X1)
 
@@ -47,7 +42,7 @@ new_colnames <- c("gene", paste0("M", sprintf("%02d", 1:30)))
 # Assign the new column names to the relative abundance data
 colnames(Relative_Abundance) <- new_colnames
 
-# Step 4: Clean the KEGG modules data
+# Step 3: Clean the KEGG modules data
 kegg_modules <- kegg_modules %>%
   rename(gene = X1, KEGG_Module = X4) %>%
   filter(gene != "rname")

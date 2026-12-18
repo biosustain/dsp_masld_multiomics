@@ -34,7 +34,7 @@ sub-folders below.
 |------|------|------------------------------|---------|
 | `00_Functions_KEGG_AllGenes.tsv` | 243 MB | `functional_catalog/` | eggNOG/KEGG annotation table (source for `01_`) |
 | `01_Functions_AllGenes.tsv` | 146 MB | `functional_catalog/` | `02_kegg_module_pathway.Rmd`, `03_kegg_pathway_relative_abundance.Rmd`, `01_allgenes_normalization.Rmd` |
-| `02_Counts_AllGenes_PerSample.tsv` | 232 MB | `functional_catalog/` | `02_kegg_module_pathway.Rmd` |
+| `02_Counts_AllGenes_PerSample.tsv` | 232 MB | `functional_catalog/` | `01_allgenes_normalization.Rmd` |
 | `04_TPM_AllGenes_PerSample.tsv` | 693 MB | `functional_catalog/` | TPM-normalized per-sample abundance |
 | `File_D.tsv` | 101 MB | `functional_catalog/` | `03_kegg_abundance.Rmd` |
 | `01_KEGG_Modules` | 15 MB | `functional_catalog/` | `03_kegg_abundance.Rmd` |
@@ -57,7 +57,7 @@ sub-folders below.
 | `02.../02_catalog_qc/04_eggnog_ec_ko_summary.Rmd` | `Metadata.xlsx`, `eggnog_ec_abundance.txt`, `eggnog_ko_abundance.txt` | EC/KO summaries |
 | `03.../01_metaphlan/01_merge_metaphlan_tables.py` | `*metaphlan_profile.txt` (args) | `merged_abundance_table.tsv` |
 | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | `merged_abundance_table.tsv` | `*.rds` abundance/annotations |
-| `03.../02_kegg_module_pathway.Rmd` | `01_Functions_AllGenes.tsv`, `02_Counts_AllGenes_PerSample.tsv`, `normalized_counts_adjusted.csv` | KEGG counts/relative-abundance output |
+| `03.../02_kegg_module_pathway.Rmd` | `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | KEGG module relative-abundance output |
 | `03.../03_kegg_abundance.Rmd` | `01_KEGG_Modules`, `File_D.tsv` | `KEGG_Counts_Output.txt` |
 
 ## Downstream analysis (results/01–06)

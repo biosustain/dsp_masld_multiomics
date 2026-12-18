@@ -71,4 +71,9 @@ ggplot(read_dist, aes(x = numreads, y = n, fill = status)) +
        y = "Gene-sample entries",
        fill = NULL) +
   theme_pubr()
+
+# Save the figure to results/ (folder created if needed)
+dir.create("results/report/00_Catalog-QC", recursive = TRUE, showWarnings = FALSE)
+ggsave("results/report/00_Catalog-QC/read_count_distribution.png",
+       width = 8, height = 4.5, dpi = 300)
 ```

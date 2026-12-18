@@ -9,7 +9,6 @@ output: html_notebook
 ```{r}
 library(readxl)
 meta_filename <- "../../../data/Metadata.xlsx"
-#meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 15)
 meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 30)
 meta_full$`Group No` <- factor(meta_full$`Group No`, levels = c("1", "2", "3"),                                labels = c("Chow", "CDAA-HF", "CDAA-HF+Abx"))
 meta_full$Group <- paste(meta_full$`Group No`, "_",                          meta_full$`Week of euthanasia`, "w", sep = '')
@@ -17,11 +16,10 @@ meta_full$Group <- factor(meta_full$Group, levels = c("Chow_6w", "Chow_12w",    
 meta_full$`Antibiotic treatment` <- factor(meta_full$`Antibiotic treatment`,                                            levels = c("No", "Yes"))
 meta_full$Week <- factor(meta_full$`Week of euthanasia`, levels = c("6", "12"),                          labels = c("6w", "12w"))
 meta_full$`Mouse ID` <- factor(meta_full$`Mouse ID`)
-#meta_full <- meta_full[-5,] # that was for M11
 meta_full$shotgun_file <- meta_full$`Sample Name`
 ```
 
-## EC/KO summaries
+## Unique EC/KO counts per sample and group
 
 ```{r}
 library(tidyverse)
@@ -83,29 +81,13 @@ print(ko_summary_sample)
 print(ec_summary_group)
 print(ko_summary_group)
 
-# Save results
-#write_tsv(ec_summary_sample, file.path(base_dir, "EC_Number_Summary_per_Sample.tsv"))
-#write_tsv(ko_summary_sample, file.path(base_dir, "KEGG_ID_Summary_per_Sample.tsv"))
-#write_tsv(ec_summary_group, file.path(base_dir, "EC_Number_Summary_per_Group.tsv"))
-#write_tsv(ko_summary_group, file.path(base_dir, "KEGG_ID_Summary_per_Group.tsv"))
 
 ```
 
-## EC/KO summaries (continued)
+## Unique EC/KO lists per group
 
 ```{r}
-library(tidyverse)
-
-# Set base directory (inputs versioned in data/)
-base_dir <- "../../../data/"
-
-# Read metadata
-
-# Read both files
-ec_data <- read_tsv(file.path(base_dir, "eggnog_ec_abundance.txt"))
-ko_data <- read_tsv(file.path(base_dir, "eggnog_ko_abundance.txt"))
-
-# Reshape EC and KEGG data
+# Reshape EC and KEGG data (reuses ec_data / ko_data and meta_full from the previous chunk)
 ec_data_long <- ec_data %>%
   pivot_longer(-EC_Number, names_to = "Sample Name", values_to = "Abundance") %>%
   filter(Abundance > 0) %>%
@@ -151,9 +133,6 @@ ko_summary_long <- ko_summary_group %>%
 print(ec_summary_long)
 print(ko_summary_long)
 
-# Save results
-#write_tsv(ec_summary_long, file.path(base_dir, "EC_Number_per_Group.tsv"))
-#write_tsv(ko_summary_long, file.path(base_dir, "KEGG_ID_per_Group.tsv"))
 
 ```
 

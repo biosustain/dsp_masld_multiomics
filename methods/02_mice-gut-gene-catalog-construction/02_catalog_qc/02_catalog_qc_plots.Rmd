@@ -209,7 +209,7 @@ for (i in 1:30) {
   # Read the data
   data <- read.table(input_file, header = TRUE, sep = "\t", quote = "")
   
-  # Filter rows where numreads >= 3
+  # Filter rows where numreads >= 2
   filtered_data <- data %>%
     filter(numreads >= 2)
   
@@ -223,7 +223,7 @@ for (i in 1:30) {
     # Plot
     ggplot(plot_data, aes(x = rname, y = Value, fill = Metric)) +
       geom_bar(stat = "identity") +
-      labs(title = paste("Gene Counts per rname: Filtered by numreads >= 3 (", file_id, ")", sep = ""), 
+      labs(title = paste("Gene Counts per rname: Filtered by numreads >= 2 (", file_id, ")", sep = ""), 
            x = "rname", y = "numreads") +
       theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
       theme_pubr(border = FALSE)

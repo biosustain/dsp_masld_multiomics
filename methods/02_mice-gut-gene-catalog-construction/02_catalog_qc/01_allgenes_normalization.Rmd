@@ -75,7 +75,7 @@ cat("Files processed and saved to:", output_dir)
 ```
 
 
-# Full file merging and filtering Jan 15
+# Full file merging and filtering
 
 ```{r}
 # Load necessary libraries
@@ -300,7 +300,7 @@ cat("Relative abundance and TPM calculation completed. Results saved to:\n",
 
 
 
-# New code to include the depth
+# Include the depth
 
 ```{r}
 # Calculate sequencing depth per sample (column sums of raw counts)
@@ -493,7 +493,7 @@ head(collapsed_abundance)
 
 
 
-# Preparing the file to the next scrip
+# Prepare the file for the next script
 
 ```{r}
 # Load necessary libraries
@@ -550,7 +550,7 @@ head(kegg_modules)
 #merging
 ```
 
-# Trying with temp files in variables
+# Temp files in variables
 
 ```{r}
 # Load necessary libraries
@@ -971,7 +971,7 @@ ggplot(output_long, aes(x = Sample, y = Gene_Count, fill = Gene_Type)) +
 ```
 
 
-# Trying another line
+# Alternative plot
 
 ```{r}
 # Load necessary libraries
@@ -1035,7 +1035,7 @@ ggplot(output_long, aes(x = Sample, y = Gene_Count, fill = Gene_Type)) +
 ```
 
 
-# Two coverage information
+# Coverage information
 
 ```{r}
 
@@ -1098,7 +1098,7 @@ ggplot(output_long, aes(x = Sample, y = Gene_Count, fill = Gene_Type)) +
 
 
 
-#### Jan 17, calculate the total number of reads
+#### Calculate the total number of reads
 
 
 ```{r}

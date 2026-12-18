@@ -60,7 +60,7 @@ abundance_list <- metaphlan_merged_abundance_table_converter(metaphlan_abundance
 ```
 
 
-# Getting the abundace for species (HERE YOU CHOOSE the rank you want)
+# Get the abundance per species (choose the rank here)
 
 ```{r}
 comp <- abundance_list[["species"]]

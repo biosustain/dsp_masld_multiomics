@@ -159,7 +159,7 @@ ggplot(df, aes(x = Sample, y = Gene_Count)) +
 ```
 
 
-## Reads maior que 2
+## Reads ≥ 2
 
 ```{r}
 # Load the sample data
@@ -245,7 +245,7 @@ cat("Files processed and saved to:", output_dir)
 
 
 
-# Relative Abundance Merging, test data
+# Relative Abundance Merging
 
 
 
@@ -512,7 +512,7 @@ cat("Files processed and saved to:", output_dir)
 
 
 
-# Metadata From Albert
+# Metadata
 
 ```{r}
 library(readxl)
@@ -750,7 +750,7 @@ ggplot(summary_df_all, aes(x = Value, y = Count, fill = Value)) +
 
 ```
 
-# Trying again removing NAs
+# Remove NAs
 
 ```{r}
 # Load necessary library

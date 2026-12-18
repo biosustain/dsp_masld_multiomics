@@ -4,7 +4,7 @@ output: html_notebook
 ---
 
 
-# Metadata From Albert
+# Metadata
 
 ```{r}
 library(readxl)
@@ -21,7 +21,7 @@ meta_full$`Mouse ID` <- factor(meta_full$`Mouse ID`)
 meta_full$shotgun_file <- meta_full$`Sample Name`
 ```
 
-## Testing
+## EC/KO summaries
 
 ```{r}
 library(tidyverse)
@@ -91,7 +91,7 @@ print(ko_summary_group)
 
 ```
 
-## More
+## EC/KO summaries (continued)
 
 ```{r}
 library(tidyverse)
@@ -157,7 +157,7 @@ print(ko_summary_long)
 
 ```
 
-# More
+# EC/KO presence–absence (UpSet)
 
 ```{r}
 library(ComplexUpset)

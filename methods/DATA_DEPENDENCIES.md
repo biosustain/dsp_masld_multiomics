@@ -18,7 +18,7 @@ large analysis inputs are kept in a local data workspace (referred to in the scr
 | File | Size | Used by | Notes |
 |------|------|---------|-------|
 | `data/Metadata.xlsx` | 17 KB | several | Study sample metadata (sample, mouse ID, group, diet, week). |
-| `data/sample.tsv` | <1 KB | `02.../02_catalog_qc_plots.Rmd` | Sample list. |
+| `data/sample.tsv` | <1 KB | — | Sample list (legacy; no longer read by any script). |
 | `data/normalized_counts_adjusted.csv` | 2 KB | `02.../01_allgenes_normalization.Rmd`, `02.../03_kegg_pathway_relative_abundance.Rmd`, `03.../02_kegg_module_pathway.Rmd` | Normalized relative abundance. An example subset is versioned here (header CSV `gene_id, M01…M30`); the full matrix is regenerated from `02_Counts`. |
 | `data/merged_abundance_table.tsv` | 421 KB | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | MetaPhlAn merged table. |
 | `data/eggnog_ec_abundance.txt` | 1.2 MB | `02.../04_eggnog_ec_ko_summary.Rmd` | Per-sample relative abundance of eggNOG EC numbers (2,529 EC × M01–M30). |
@@ -41,6 +41,7 @@ sub-folders below.
 | `Relative_Abundance.tsv` | 653 MB | script output | produced + reused by `02.../*.Rmd` |
 | `TPM.tsv` | 693 MB | script output | produced by `01_allgenes_normalization.Rmd` |
 | `clustered2_mice_gut_catalog.fa` | ~1 GB | `catalog_fasta/` | catalog QC scripts (fasta input) |
+| `Stats_Functional_*.tsv` (per sample) | — | `merged_catalog_normalized/` | `02_catalog_read_filter.Rmd` |
 
 ## Per-script input → output
 
@@ -53,7 +54,7 @@ sub-folders below.
 | `02.../01_catalog/04_summarise_stats.py` | `clustered2_mice_gut_catalog_stats.tsv` | summary stats |
 | `02.../02_catalog_qc/01_allgenes_normalization.Rmd` | `filtered_coverage_*_columns.txt`, `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | `Merged_AllGenes_Reads2.tsv`, `Relative_Abundance.tsv`, `TPM.tsv` |
 | `02.../02_catalog_qc/03_kegg_pathway_relative_abundance.Rmd` | `01_Functions_AllGenes.tsv`, `normalized_counts_adjusted.csv` | KEGG module/pathway relative-abundance tables |
-| `02.../02_catalog_qc/02_catalog_qc_plots.Rmd` | `zero_count_summary.txt`, `sample.tsv`, `Stats_Functional_*.tsv` | QC plots, merged tables |
+| `02.../02_catalog_qc/02_catalog_read_filter.Rmd` | `merged_catalog_normalized/Stats_Functional_*.tsv` | `filtered_catalog_2reads/Stats_Functional_Filtered_*.tsv` + read-count distribution plot |
 | `02.../02_catalog_qc/04_eggnog_ec_ko_summary.Rmd` | `Metadata.xlsx`, `eggnog_ec_abundance.txt`, `eggnog_ko_abundance.txt` | EC/KO summaries |
 | `03.../01_metaphlan/01_merge_metaphlan_tables.py` | `*metaphlan_profile.txt` (args) | `merged_abundance_table.tsv` |
 | `03.../01_metaphlan/02_metaphlan_abundance_converter.Rmd` | `merged_abundance_table.tsv` | `*.rds` abundance/annotations |

@@ -1,0 +1,74 @@
+---
+title: "Catalog read-count filtering"
+output: html_notebook
+---
+
+# Filter the functional catalog by read count
+
+Each gene's per-sample entry in the merged functional catalog is filtered to keep only
+genes with at least **2 reads** (`numreads >= 2`) — the catalog's inclusion threshold,
+matching the coverage filter in `01_allgenes_normalization.Rmd`. The filtered per-sample
+tables are written to `filtered_catalog_2reads/`.
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(ggpubr)
+
+# Merged functional catalog, per sample (large, not in git); see methods/DATA_DEPENDENCIES.md.
+DATA_ROOT  <- "path/to/data_workspace"
+input_dir  <- file.path(DATA_ROOT, "merged_catalog_normalized")
+output_dir <- "filtered_catalog_2reads"
+
+if (!dir.exists(output_dir)) dir.create(output_dir)
+```
+
+## Apply the filter (numreads >= 2)
+
+```{r}
+# Process files M01 to M30: keep genes with numreads >= 2, write the filtered table,
+# and tally the read counts (capped at 20+) for the distribution plot below.
+read_tally <- vector("list", 30)
+
+for (i in 1:30) {
+  file_id     <- sprintf("M%02d", i)
+  input_file  <- file.path(input_dir, paste0("Stats_Functional_", file_id, ".tsv"))
+  output_file <- file.path(output_dir, paste0("Stats_Functional_Filtered_", file_id, ".tsv"))
+
+  data <- read.table(input_file, header = TRUE, sep = "\t", quote = "")
+  data$numreads <- as.numeric(data$numreads)
+
+  filtered_data <- data %>% filter(numreads >= 2)
+  write.table(filtered_data, output_file, sep = "\t", row.names = FALSE, quote = FALSE)
+
+  read_tally[[i]] <- data %>%
+    mutate(numreads = pmin(numreads, 20)) %>%
+    count(numreads, name = "n")
+}
+
+cat("Filtered tables written to:", output_dir, "\n")
+```
+
+## Read-count distribution and the >= 2 threshold
+
+Distribution of per-gene read counts across all 30 samples (counts above 20 are grouped
+into a `20+` bin). Genes with fewer than 2 reads (red) are removed by the filter; genes
+with `numreads >= 2` (blue) are kept.
+
+```{r}
+read_dist <- bind_rows(read_tally) %>%
+  group_by(numreads) %>%
+  summarise(n = sum(n), .groups = "drop") %>%
+  mutate(status = ifelse(numreads >= 2, "kept (>= 2)", "removed (< 2)"))
+
+ggplot(read_dist, aes(x = numreads, y = n, fill = status)) +
+  geom_col() +
+  geom_vline(xintercept = 1.5, linetype = "dashed") +
+  scale_x_continuous(breaks = 0:20, labels = c(0:19, "20+")) +
+  scale_fill_manual(values = c("kept (>= 2)" = "#1f77b4", "removed (< 2)" = "#d62728")) +
+  labs(title = "Per-gene read-count distribution",
+       subtitle = "numreads >= 2 inclusion threshold (dashed line)",
+       x = "numreads per gene (per sample)",
+       y = "Gene-sample entries",
+       fill = NULL) +
+  theme_pubr()
+```

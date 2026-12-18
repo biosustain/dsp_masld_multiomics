@@ -32,7 +32,6 @@ ggplot(plot_data, aes(x = Filename, y = value, fill = variable)) +
 
 ```{r}
 # Load necessary libraries
-library(ggplot2)
 library(dplyr)
 
 
@@ -44,7 +43,6 @@ summary_data$Short_Filename <- sub(".txt", "", summary_data$Short_Filename)
 summary_data$Short_Filename <- factor(summary_data$Short_Filename, levels = summary_data$Short_Filename)
 
 # Reshape data for plotting total lines before and after filtering
-library(reshape2)
 plot_data <- melt(summary_data, id.vars = "Short_Filename", 
                   measure.vars = c("Total_Lines_Before", "Total_Lines_After"),
                   variable.name = "Line_Type", value.name = "Count")
@@ -63,8 +61,6 @@ ggplot(plot_data, aes(x = Short_Filename, y = Count, fill = Line_Type)) +
 
 ```{r}
 # Load necessary libraries
-library(ggplot2)
-library(dplyr)
 
 # Read the summary file
 
@@ -99,8 +95,6 @@ ggplot(plot_data, aes(x = Short_Filename, y = Count, fill = Count_Type)) +
 
 ```{r}
 # Load necessary libraries
-library(ggplot2)
-library(dplyr)
 
 # Read the summary file
 
@@ -146,7 +140,6 @@ gene_counts <- c(1589548, 1386566, 1110755, 1314961, 1072310, 1289028, 1512255, 
 df <- data.frame(Sample = samples, Gene_Count = gene_counts)
 
 # Load ggplot2 package
-library(ggplot2)
 
 # Plot
 ggplot(df, aes(x = Sample, y = Gene_Count)) +
@@ -253,7 +246,6 @@ cat("Files processed and saved to:", output_dir)
 
 ```{r}
 # Load necessary libraries
-library(dplyr)
 library(tidyr)
 
 # Define the file paths for your test files
@@ -383,7 +375,6 @@ message("Merged data written to: ", output_file)
 
 ```{r}
 # Load necessary libraries
-library(data.table)
 
 # Input and output file paths
 input_file <- "Merged_Stats_Functional_Filtered.tsv"
@@ -453,8 +444,6 @@ cat("Relative abundance and TPM calculation completed. Results saved to:\n",
 # Filtered functional catalog (alternate)
 
 ```{r}
-library(tidyverse)
-library(ggpubr)
 
 # Merged normalized catalog (large, not in git); see methods/DATA_DEPENDENCIES.md.
 DATA_ROOT <- "path/to/data_workspace"
@@ -517,7 +506,6 @@ cat("Files processed and saved to:", output_dir)
 ```{r}
 library(readxl)
 meta_filename <- "R_analysis/Metadata.xlsx"
-#meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 15)
 meta_full <- read_excel(path = meta_filename, col_names = T, n_max = 30)
 meta_full$`Group No` <- factor(meta_full$`Group No`, levels = c("1", "2", "3"),                                labels = c("Chow", "CDAA-HF", "CDAA-HF+Abx"))
 meta_full$Group <- paste(meta_full$`Group No`, "_",                          meta_full$`Week of euthanasia`, "w", sep = '')
@@ -525,7 +513,6 @@ meta_full$Group <- factor(meta_full$Group, levels = c("Chow_6w", "Chow_12w",    
 meta_full$`Antibiotic treatment` <- factor(meta_full$`Antibiotic treatment`,                                            levels = c("No", "Yes"))
 meta_full$Week <- factor(meta_full$`Week of euthanasia`, levels = c("6", "12"),                          labels = c("6w", "12w"))
 meta_full$`Mouse ID` <- factor(meta_full$`Mouse ID`)
-#meta_full <- meta_full[-5,] # that was for M11
 meta_full$shotgun_file <- meta_full$`Sample Name`
 ```
 
@@ -563,7 +550,6 @@ merged_df <- merge(gene_df, meta_df, by = "Sample")
 group_gene_counts <- aggregate(Gene_Count ~ Group, data = merged_df, sum)
 
 # Load ggplot2 package
-library(ggplot2)
 
 # Plot the number of genes per Group
 ggplot(group_gene_counts, aes(x = Group, y = Gene_Count)) +
@@ -578,7 +564,6 @@ ggplot(group_gene_counts, aes(x = Group, y = Gene_Count)) +
 
 ```{r}
 # Load necessary library
-library(ggplot2)
 
 # Read the data
 depth_data <- read.table("Depth_M01.tsv", header = TRUE, sep = "\t")
@@ -641,7 +626,6 @@ summary_df <- data.frame(
 print(summary_df)
 
 # Plot the frequency distribution with custom colors and adjusted order
-library(ggplot2)
 ggplot(summary_df, aes(x = Value, y = Count, fill = Value)) +
   geom_bar(stat = "identity", color = "black") +
   scale_fill_manual(values = c("#FFA07A", "#FF6347", "#87CEFA", "#4682B4", "#4B0082")) + # Custom color palette
@@ -660,7 +644,6 @@ ggplot(summary_df, aes(x = Value, y = Count, fill = Value)) +
 
 ```{r}
 # Load necessary library
-library(ggplot2)
 
 # Set the path where your Depth_M01.tsv to Depth_M30.tsv files are located
 file_path <- "Depth_Column/"
@@ -754,7 +737,6 @@ ggplot(summary_df_all, aes(x = Value, y = Count, fill = Value)) +
 
 ```{r}
 # Load necessary library
-library(ggplot2)
 
 # Set the path where your Depth_M01.tsv to Depth_M30.tsv files are located
 file_path <- "Depth_Column/"
@@ -970,8 +952,6 @@ ggplot(above_mean_data, aes(x = Sample, fill = Category)) +
 
 ```{r}
 # Load necessary libraries
-library(dplyr)
-library(tidyr)
 
 # Read KEGG data
 kegg <- read.delim("SmallTest/KEGG", sep = "\t", stringsAsFactors = FALSE)

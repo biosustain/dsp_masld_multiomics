@@ -41,6 +41,13 @@ if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 CATALOG_CLUSTERS <- 6608672
 ```
 
+**Upstream provenance.** Per sample, `samtools coverage` is run over the gene catalog to produce
+`coverage_M*.txt` (all 6,608,672 clusters). A shell step keeps rows with `numreads > 0`
+(`awk '$4 > 0'`), writing the detected set as `filtered_coverage_M*_columns.txt` and recording
+per-sample zero counts in `zero_count_summary.txt`. This notebook and `01_allgenes_normalization.Rmd`
+both start from those per-sample detected files, so the `numreads >= 2` rule studied here sits on
+top of an upstream `> 0` detection step.
+
 ## Per-gene aggregation across the 30 samples
 
 Columns are selected by **position** (1 = gene id, 3 = `numreads`), because the raw coverage
@@ -156,22 +163,37 @@ ggsave(file.path(output_dir, "catalog_filter_panels.png"), fig,
        width = 16, height = 5.1, dpi = 300, bg = "white")
 ```
 
-## Why 2? The parity signal from paired-end reads
+## Why 2? Testing (and rejecting) the orphan-mate explanation
 
-The libraries are paired-end: the taxprofiler samplesheet lists both mates
-(`M01_1.fastq.gz` / `M01_2.fastq.gz`) for all 30 samples. `samtools coverage` reports
-`numreads` as a count of **individual aligned reads**, so the two mates of one fragment each
-contribute 1, and a gene covered by complete fragments accumulates reads in steps of 2.
+The libraries are paired-end, and `samtools coverage` counts individual aligned reads, so
+complete fragments add reads in steps of 2. This produces an even/odd parity in the counts
+(even bins exceed their odd neighbours), which suggested a tempting hypothesis: that
+`numreads == 1` genes are mostly **orphan mates** (one end mapped, the other unmapped) — the
+least reliable evidence of a gene's presence.
 
-That is visible in the data as a systematic even/odd parity: even read counts consistently
-exceed their odd neighbours. Under this reading, `numreads == 1` is predominantly an **orphan
-mate** — one end aligned while its partner did not — which is the least reliable evidence that
-a gene is present, whereas `numreads >= 2` corresponds to at least one complete fragment.
+We tested this directly on the alignment BAMs (`orphan_check.sh`, run on a deep sample M01 and a
+shallow sample M25), classifying the read on each single-read gene by whether its mate is
+unmapped (SAM flag 0x8). **The hypothesis is not supported.** Orphans are a minority of
+single-read genes:
 
-**Caveat.** `samtools coverage` retains no proper-pair flag, so the parity below is strong
-evidence, not a per-gene proper-pair count: 2 reads could also be two orphan mates from
-different fragments. Confirming it gene-by-gene would require the alignment BAMs (not retained)
-and a properly-paired filter such as `samtools view -f 2`.
+| sample | overall singletons (flagstat) | 1-read genes | of which orphan (mate unmapped) |
+|---|---|---|---|
+| M01 (deep)    | 1.1% | 226,036 | 14,660 (**6.5%**) |
+| M25 (shallow) | 4.1% | 39,955  | 11,449 (**28.7%**) |
+
+The per-gene counts from the BAMs reproduce the coverage-table `numreads` exactly (M01's 226,036
+single-read genes equal the filter's zeroed count), so the method is sound — the result is just
+negative. Most single-read genes are **not** orphans: their mate mapped, but to a *different*
+gene (M01 has 6.7M reads with the mate on another contig), which is expected when mapping to a
+redundant catalog of homologous genes. Orphans are *enriched* among single-read genes (6.5% vs
+~1.5% for even-count genes, and the rate is far higher in the shallow sample), so the direction
+fits, but the magnitude is small.
+
+**Conclusion.** The ≥2 threshold is *not* primarily an orphan-removal filter and should not be
+justified as one. What it does, honestly stated, is require more than a single read-end: a
+`numreads == 1` gene has no complete fragment mapping to it, and (applied per sample) a gene
+must fail to clear even that in every sample to be dropped. The even/odd parity below is a real
+feature of the data but reflects complete-fragment coverage, not orphan status.
 
 ```{r parity}
 parity <- mx[x >= 1 & x <= 12][order(x)]
